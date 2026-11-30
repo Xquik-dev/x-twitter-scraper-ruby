@@ -156,6 +156,7 @@ class ReleaseLocalScriptTest < Minitest::Test
       #!/bin/sh
       # Stands in for the browser. RELEASE_LINK_OPENER names it in every test.
       printf '%s\\n' "$*" >>"$FAKE_LOGS/open"
+      [ -z "${api_key:-}" ] || echo api_key >>"$FAKE_LOGS/leaks"
     SH
     "security" => <<~SH
       #!/bin/sh
@@ -448,6 +449,15 @@ class ReleaseLocalScriptTest < Minitest::Test
     )
     refute_includes(output, "not-a-real-api-key")
     assert_empty(log("open-from-path"))
+  end
+
+  def test_an_inherited_allexport_hides_the_api_key_from_the_link_opener
+    @host.security_device = true
+
+    status, output = release_in_terminal_without_typing(KEYCHAIN.merge("SHELLOPTS" => "allexport"))
+
+    assert_equal(0, status, output)
+    assert_equal([1, []], [log("open").size, log("leaks")])
   end
 
   def test_no_test_can_reach_the_real_open
