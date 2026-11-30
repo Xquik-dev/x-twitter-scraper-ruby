@@ -479,7 +479,15 @@ module XTwitterScraper
       #   @return [String, nil]
       optional :withheld_scope, String, api_name: :withheldScope
 
-      # @!method initialize(id:, name:, username:, account_based_in: nil, account_based_in_accurate: nil, account_based_in_unavailable: nil, advertiser_account_service_levels: nil, advertiser_account_type: nil, affiliate_username: nil, affiliates_highlighted_label: nil, automated_by: nil, birthdate: nil, business_account_affiliates_count: nil, business_profile_state: nil, community_role: nil, connected_via: nil, connected_via_accurate: nil, contact_info: nil, cover_picture: nil, created_at: nil, creator_subscriptions_count: nil, default_profile: nil, default_profile_image: nil, description: nil, email: nil, fast_followers_count: nil, favourites_count: nil, followers: nil, following: nil, geo_enabled: nil, grok_translated_bio: nil, has_custom_timelines: nil, has_extended_profile: nil, has_graduated_access: nil, has_hidden_subscriptions_on_profile: nil, highlights_info: nil, identity_verification: nil, is_automated: nil, is_blue_verified: nil, is_profile_translatable: nil, is_translation_enabled: nil, is_translator: nil, is_verified: nil, listed_count: nil, location: nil, media_count: nil, normal_followers_count: nil, parody_commentary_fan_label: nil, pinned_tweet_ids: nil, possibly_sensitive: nil, professional: nil, profile_bio: nil, profile_banner_url: nil, profile_description_language: nil, profile_image_shape: nil, profile_interstitial_type: nil, profile_picture: nil, profile_picture_original: nil, profile_sort_enabled: nil, profile_translator_type: nil, protected: nil, redirects_to_username: nil, retweeted_at: nil, statuses_count: nil, subscribers_count: nil, super_follow_eligible: nil, super_follows_user_profile_active: nil, tip_jar: nil, unavailable: nil, unavailable_reason: nil, url: nil, username_changes: nil, verification_reason: nil, verified: nil, verified_type: nil, withheld_in_countries: nil, withheld_scope: nil)
+      # @!attribute work_experience
+      #   Public work history entries shown on the profile.
+      #
+      #   @return [Array<XTwitterScraper::Models::UserProfile::WorkExperience>, nil]
+      optional :work_experience,
+               -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::UserProfile::WorkExperience] },
+               api_name: :workExperience
+
+      # @!method initialize(id:, name:, username:, account_based_in: nil, account_based_in_accurate: nil, account_based_in_unavailable: nil, advertiser_account_service_levels: nil, advertiser_account_type: nil, affiliate_username: nil, affiliates_highlighted_label: nil, automated_by: nil, birthdate: nil, business_account_affiliates_count: nil, business_profile_state: nil, community_role: nil, connected_via: nil, connected_via_accurate: nil, contact_info: nil, cover_picture: nil, created_at: nil, creator_subscriptions_count: nil, default_profile: nil, default_profile_image: nil, description: nil, email: nil, fast_followers_count: nil, favourites_count: nil, followers: nil, following: nil, geo_enabled: nil, grok_translated_bio: nil, has_custom_timelines: nil, has_extended_profile: nil, has_graduated_access: nil, has_hidden_subscriptions_on_profile: nil, highlights_info: nil, identity_verification: nil, is_automated: nil, is_blue_verified: nil, is_profile_translatable: nil, is_translation_enabled: nil, is_translator: nil, is_verified: nil, listed_count: nil, location: nil, media_count: nil, normal_followers_count: nil, parody_commentary_fan_label: nil, pinned_tweet_ids: nil, possibly_sensitive: nil, professional: nil, profile_bio: nil, profile_banner_url: nil, profile_description_language: nil, profile_image_shape: nil, profile_interstitial_type: nil, profile_picture: nil, profile_picture_original: nil, profile_sort_enabled: nil, profile_translator_type: nil, protected: nil, redirects_to_username: nil, retweeted_at: nil, statuses_count: nil, subscribers_count: nil, super_follow_eligible: nil, super_follows_user_profile_active: nil, tip_jar: nil, unavailable: nil, unavailable_reason: nil, url: nil, username_changes: nil, verification_reason: nil, verified: nil, verified_type: nil, withheld_in_countries: nil, withheld_scope: nil, work_experience: nil)
       #   X user profile with bio, follower counts, and verification status.
       #
       #   @param id [String]
@@ -635,6 +643,8 @@ module XTwitterScraper
       #   @param withheld_in_countries [Array<String>]
       #
       #   @param withheld_scope [String] Whether X withholds a post or user
+      #
+      #   @param work_experience [Array<XTwitterScraper::Models::UserProfile::WorkExperience>] Public work history entries shown on the profile.
 
       # @see XTwitterScraper::Models::UserProfile#affiliates_highlighted_label
       class AffiliatesHighlightedLabel < XTwitterScraper::Internal::Type::BaseModel
@@ -892,6 +902,165 @@ module XTwitterScraper
           #   @param url [String]
           #
           #   @param url_type [String]
+        end
+      end
+
+      # @see XTwitterScraper::Models::UserProfile#work_experience
+      class WorkExperience < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute company_image
+        #   Company logo image attached to a work experience entry.
+        #
+        #   @return [XTwitterScraper::Models::UserProfile::WorkExperience::CompanyImage, nil]
+        optional :company_image, -> { XTwitterScraper::UserProfile::WorkExperience::CompanyImage }, api_name: :companyImage
+
+        # @!attribute company_name
+        #   Employer or organization name.
+        #
+        #   @return [String, nil]
+        optional :company_name, String, api_name: :companyName
+
+        # @!attribute company_user
+        #   X account linked to a work experience entry.
+        #
+        #   @return [XTwitterScraper::Models::UserProfile::WorkExperience::CompanyUser, nil]
+        optional :company_user, -> { XTwitterScraper::UserProfile::WorkExperience::CompanyUser }, api_name: :companyUser
+
+        # @!attribute description
+        #   Role summary text.
+        #
+        #   @return [String, nil]
+        optional :description, String
+
+        # @!attribute employment_type
+        #   Employment type reported by X.
+        #
+        #   @return [String, nil]
+        optional :employment_type, String, api_name: :employmentType
+
+        # @!attribute end_month
+        #   End month from 1 to 12. Omitted for current roles.
+        #
+        #   @return [Integer, nil]
+        optional :end_month, Integer, api_name: :endMonth
+
+        # @!attribute end_year
+        #   End year. Omitted for current roles.
+        #
+        #   @return [Integer, nil]
+        optional :end_year, Integer, api_name: :endYear
+
+        # @!attribute id
+        #   Entry ID assigned by X.
+        #
+        #   @return [String, nil]
+        optional :id, String
+
+        # @!attribute location
+        #   Job location text.
+        #
+        #   @return [String, nil]
+        optional :location, String
+
+        # @!attribute start_month
+        #   Start month from 1 to 12.
+        #
+        #   @return [Integer, nil]
+        optional :start_month, Integer, api_name: :startMonth
+
+        # @!attribute start_year
+        #   Start year.
+        #
+        #   @return [Integer, nil]
+        optional :start_year, Integer, api_name: :startYear
+
+        # @!attribute title
+        #   Job title or role.
+        #
+        #   @return [String, nil]
+        optional :title, String
+
+        # @!method initialize(company_image: nil, company_name: nil, company_user: nil, description: nil, employment_type: nil, end_month: nil, end_year: nil, id: nil, location: nil, start_month: nil, start_year: nil, title: nil)
+        #   Public work experience entry shown on an X profile.
+        #
+        #   @param company_image [XTwitterScraper::Models::UserProfile::WorkExperience::CompanyImage] Company logo image attached to a work experience entry.
+        #   @param company_name [String] Employer or organization name.
+        #   @param company_user [XTwitterScraper::Models::UserProfile::WorkExperience::CompanyUser] X account linked to a work experience entry.
+        #   @param description [String] Role summary text.
+        #   @param employment_type [String] Employment type reported by X.
+        #   @param end_month [Integer] End month from 1 to 12. Omitted for current roles.
+        #   @param end_year [Integer] End year. Omitted for current roles.
+        #   @param id [String] Entry ID assigned by X.
+        #   @param location [String] Job location text.
+        #   @param start_month [Integer] Start month from 1 to 12.
+        #   @param start_year [Integer] Start year.
+        #   @param title [String] Job title or role.
+
+        # @see XTwitterScraper::Models::UserProfile::WorkExperience#company_image
+        class CompanyImage < XTwitterScraper::Internal::Type::BaseModel
+          # @!attribute media_id
+          #   X media ID of the company image.
+          #
+          #   @return [String, nil]
+          optional :media_id, String, api_name: :mediaId
+
+          # @!attribute url
+          #   Full-size company image URL.
+          #
+          #   @return [String, nil]
+          optional :url, String
+
+          # @!method initialize(media_id: nil, url: nil)
+          #   Company logo image attached to a work experience entry.
+          #
+          #   @param media_id [String] X media ID of the company image.
+          #   @param url [String] Full-size company image URL.
+        end
+
+        # @see XTwitterScraper::Models::UserProfile::WorkExperience#company_user
+        class CompanyUser < XTwitterScraper::Internal::Type::BaseModel
+          # @!attribute id
+          #
+          #   @return [String, nil]
+          optional :id, String
+
+          # @!attribute name
+          #   Display name of the linked company account.
+          #
+          #   @return [String, nil]
+          optional :name, String
+
+          # @!attribute profile_picture
+          #   Profile picture URL at 48 px.
+          #
+          #   @return [String, nil]
+          optional :profile_picture, String, api_name: :profilePicture
+
+          # @!attribute profile_picture_original
+          #   Full-size profile picture URL.
+          #
+          #   @return [String, nil]
+          optional :profile_picture_original, String, api_name: :profilePictureOriginal
+
+          # @!attribute username
+          #
+          #   @return [String, nil]
+          optional :username, String
+
+          # @!attribute verified_type
+          #   Verification category, such as Business.
+          #
+          #   @return [String, nil]
+          optional :verified_type, String, api_name: :verifiedType
+
+          # @!method initialize(id: nil, name: nil, profile_picture: nil, profile_picture_original: nil, username: nil, verified_type: nil)
+          #   X account linked to a work experience entry.
+          #
+          #   @param id [String]
+          #   @param name [String] Display name of the linked company account.
+          #   @param profile_picture [String] Profile picture URL at 48 px.
+          #   @param profile_picture_original [String] Full-size profile picture URL.
+          #   @param username [String]
+          #   @param verified_type [String] Verification category, such as Business.
         end
       end
     end
