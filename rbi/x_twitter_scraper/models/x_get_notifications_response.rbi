@@ -46,7 +46,7 @@ module XTwitterScraper
             T::Array[
               XTwitterScraper::Models::XGetNotificationsResponse::Notification::OrHash
             ],
-            next_step: String
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -68,7 +68,7 @@ module XTwitterScraper
               T::Array[
                 XTwitterScraper::Models::XGetNotificationsResponse::Notification
               ],
-              next_step: String
+            next_step: String
           }
         )
       end

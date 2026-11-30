@@ -39,7 +39,7 @@ class XTwitterScraper::Test::NextStepWireTest < Minitest::Test
     XTwitterScraper::Models::X::ListRetrieveFollowersResponse::UserListCoverageResponse,
     XTwitterScraper::Models::X::ListRetrieveMembersResponse::UserListCoverageResponse
   ].freeze
-  NEW_CODES = %i[invalid_language invalid_league invalid_game_id unsupported_league game_not_found].freeze
+  NEW_CODES = [:invalid_language, :invalid_league, :invalid_game_id, :unsupported_league, :game_not_found].freeze
 
   def before_all
     super

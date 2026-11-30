@@ -131,7 +131,7 @@ module XTwitterScraper
           searched_query: String,
           search_context:
             XTwitterScraper::Models::SportsGamePosts::SearchContext::OrHash,
-            next_step: String
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
