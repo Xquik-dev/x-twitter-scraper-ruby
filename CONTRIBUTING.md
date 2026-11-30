@@ -119,8 +119,8 @@ through `uvx`. It stops at the first failure and names the failed check.
 
 When `git config checklocal.runner` names a command, `bin/check-local` runs that
 command with the checkout path and its own arguments instead, so a maintainer can
-run the checks on another machine. `bin/release-local` runs its checks the same
-way. Set `CHECK_LOCAL_HERE=1` to run them here anyway.
+run the checks on another machine. `bin/release-local` doesn't run it and needs
+its recorded pass instead. Set `CHECK_LOCAL_HERE=1` to run them here anyway.
 
 CodeQL and uv are required. Install them with `brew install --cask codeql` and
 `brew install uv`. REUSE needs no install, because uv runs the pinned version.
@@ -236,13 +236,14 @@ bin/release-local
 ```
 
 The script runs on a clean `main` that matches `origin/main`. It reads the
-version from the gemspec and stops if tag `v<version>` already exists. It runs
-`bin/check-local` and the dependency audit, then builds the gem. It pushes the
-gem to RubyGems.org unless that version is already there. It then pushes the
-annotated tag and creates a GitHub release from the version's `CHANGELOG.md`
-section.
+version from the gemspec and stops if tag `v<version>` already exists. It also
+stops unless the newest `xquik-local-checks` status that the maintainer account
+posted on that exact commit is a success, so run `bin/check-local` on `main`
+first. It runs the dependency audit, then builds the gem. It pushes the gem to
+RubyGems.org unless that version is already there. It then pushes the annotated
+tag and creates a GitHub release from the version's `CHANGELOG.md` section.
 
-`--dry-run` runs the same checks and builds the gem. It prints the version, the
+`--dry-run` needs the same recorded pass and builds the gem. It prints the version, the
 listing fields and the file list, and RubyGems verifies the built gem. It stops
 before the upload, the tag and the GitHub release.
 

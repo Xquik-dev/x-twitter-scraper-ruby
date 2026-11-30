@@ -85,6 +85,9 @@ class ReleaseLocalScriptTest < Minitest::Test
   CHECK_LOCAL_STUB = "#!/bin/sh\necho ran >>\"$FAKE_LOGS/check-local\"\n"
   PUSH = "POST /api/v1/gems key=not-a-real-api-key"
   RELEASE = "release create v9.9.9 --title v9.9.9 --notes-file NOTES --verify-tag"
+  STATUS_FILTER = '.[] | select(.context == "xquik-local-checks") | "\\(.creator.login) \\(.state)"'
+  NO_STATUS = "COMMIT has no xquik-local-checks status from burak-bayir. Release after its checks pass.\n"
+  NEWEST = "The newest xquik-local-checks status of COMMIT is STATE. Release after its checks pass.\n"
 
   FAKE_COMMANDS = {
     "bundle" => <<~SH,
@@ -120,7 +123,14 @@ class ReleaseLocalScriptTest < Minitest::Test
     SH
     "gh" => <<~SH,
       #!/bin/sh
-      # Stands in for the GitHub CLI. It is signed in, and it records each release and its notes.
+      # Stands in for the GitHub CLI. It is signed in, it answers the status lookup with the lines the
+      # test names, and it records each release and its notes.
+      if [ "$1" = "api" ]; then
+        printf '%s\\n' "$*" >>"$FAKE_LOGS/gh-api"
+        [ -z "$FAKE_API_FAILS" ] || exit 1
+        printf '%s\\n' "$FAKE_STATUSES"
+        exit
+      fi
       if [ "$1" = "release" ]; then
         line=""
         previous=""
@@ -225,7 +235,7 @@ class ReleaseLocalScriptTest < Minitest::Test
 
   def environment(variables = {}, registry_status: "404")
     inherited = ScriptSupport.environment
-    inherited.merge(variables).merge(
+    inherited.merge("FAKE_STATUSES" => "burak-bayir success").merge(variables).merge(
       "PATH" => [File.join(@root, "bin"), inherited.fetch("PATH")].join(File::PATH_SEPARATOR),
       "HOME" => File.join(@root, "home"),
       "GIT_AUTHOR_NAME" => "Fixture",
@@ -305,6 +315,12 @@ class ReleaseLocalScriptTest < Minitest::Test
 
   def published = [@host.requests, origin_tags, log("gh")]
 
+  def commit = origin_git("rev-parse", "main")
+
+  def status_lookup
+    "api repos/Xquik-dev/x-twitter-scraper-ruby/commits/#{commit}/statuses --paginate --jq #{STATUS_FILTER}"
+  end
+
   [["unset", {}], ["empty", {"RUBYGEMS_KEYCHAIN_SERVICE" => ""}]].each do |state, variables|
     define_method(:"test_stops_at_once_when_the_keychain_variable_is_#{state}") do
       result = release(variables: variables.merge("GEM_HOST_OTP_CODE" => "123456"))
@@ -324,8 +340,7 @@ class ReleaseLocalScriptTest < Minitest::Test
       result.stdout,
       "RubyGems.org does not have x-twitter-scraper 9.9.9 yet. A release uploads it.\n"
     )
-    assert_equal(["ran"], log("check-local"))
-    assert_equal([[], []], [log("security"), log("gem")])
+    assert_equal([[], [], []], [log("check-local"), log("security"), log("gem")])
     assert_equal([[], [], []], published)
   end
 
@@ -339,12 +354,48 @@ class ReleaseLocalScriptTest < Minitest::Test
     end
   end
 
+  {
+    "has_no_status" => ["", NO_STATUS],
+    "passed_only_for_another_account" => ["someone-else success", NO_STATUS],
+    "failed_after_a_pass" => ["burak-bayir failure\nburak-bayir success", NEWEST.sub("STATE", "failure")],
+    "still_runs" => ["burak-bayir pending\nburak-bayir success", NEWEST.sub("STATE", "pending")]
+  }.each do |state, (statuses, message)|
+    define_method(:"test_stops_before_the_build_when_the_commit_#{state}") do
+      variables = KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456", "FAKE_STATUSES" => statuses)
+      result = release(variables: variables)
+
+      assert_equal([1, message.sub("COMMIT", commit)], [result.status, result.stderr])
+      assert_equal([[], [], []], [log("check-local"), log("security"), log("gem")])
+      assert_equal([[], [], []], published)
+    end
+  end
+
+  def test_a_dry_run_also_needs_the_recorded_pass
+    result = release("--dry-run", variables: {"FAKE_STATUSES" => ""})
+
+    assert_equal([1, NO_STATUS.sub("COMMIT", commit)], [result.status, result.stderr])
+  end
+
+  def test_a_failure_from_another_account_does_not_hide_the_pass
+    result = release("--dry-run", variables: {"FAKE_STATUSES" => "someone-else failure\nburak-bayir success"})
+
+    assert_equal(0, result.status, result.output)
+  end
+
+  def test_stops_when_github_does_not_return_the_statuses
+    result = release("--dry-run", variables: {"FAKE_API_FAILS" => "1"})
+
+    message = "GitHub did not return the statuses of #{commit}. Run gh auth status, then retry.\n"
+
+    assert_equal([1, message], [result.status, result.stderr])
+  end
+
   def test_pushes_with_the_code_from_the_environment_then_tags_and_releases
     result = release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456"))
 
     assert_equal(0, result.status, result.output)
     assert_equal(["https://rubygems.org/api/v2/rubygems/x-twitter-scraper/versions/9.9.9.json"], log("curl"))
-    assert_equal(["ran"], log("check-local"))
+    assert_equal([[], [status_lookup]], [log("check-local"), log("gh-api")])
     assert_equal(["find-generic-password -s example-service -w"], log("security"))
     assert_equal(["push pkg/x-twitter-scraper-9.9.9.gem --host https://rubygems.org"], log("gem"))
     assert_equal([["#{PUSH} code=123456"], ["v9.9.9"], [RELEASE]], published)

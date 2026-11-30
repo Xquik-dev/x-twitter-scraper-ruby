@@ -11,6 +11,8 @@ cd -- "$(dirname -- "$0")/.."
 readonly gem_name="x-twitter-scraper"
 readonly gemspec_file="x_twitter_scraper.gemspec"
 readonly registry="https://rubygems.org"
+readonly repository="Xquik-dev/x-twitter-scraper-ruby"
+readonly check_runner="burak-bayir"
 
 export BUNDLE_FROZEN=true
 
@@ -32,6 +34,23 @@ step() {
 stop() {
   echo "$1" >&2
   exit 1
+}
+
+# The newest status that the check runner posted on the exact commit decides.
+# An older pass and another account's status never count.
+require_passed_check() {
+  local commit="$1" statuses login state
+  statuses="$(
+    gh api "repos/${repository}/commits/${commit}/statuses" --paginate \
+      --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"'
+  )" || stop "GitHub did not return the statuses of ${commit}. Run gh auth status, then retry."
+  while read -r login state; do
+    [[ "$login" == "$check_runner" ]] || continue
+    [[ "$state" == "success" ]] ||
+      stop "The newest xquik-local-checks status of ${commit} is ${state}. Release after its checks pass."
+    return 0
+  done <<<"$statuses"
+  stop "${commit} has no xquik-local-checks status from ${check_runner}. Release after its checks pass."
 }
 
 on_terminal() {
@@ -156,8 +175,8 @@ if [[ "$dry_run" == false && "$upload" == true && -z "${GEM_HOST_OTP_CODE:-}" &&
   stop "GEM_HOST_OTP_CODE is unset or empty, and this run has no terminal. Run bin/release-local in a terminal and type the code when RubyGems asks, or set GEM_HOST_OTP_CODE to a current one-time code."
 fi
 
-step "Running bin/check-local"
-bin/check-local || stop "A local check failed. Fix it, then retry."
+step "Checking that the checks passed on this commit"
+require_passed_check "$(git rev-parse HEAD)"
 
 step "Auditing gems for known vulnerabilities"
 bundle exec ruby scripts/audit.rb ||
