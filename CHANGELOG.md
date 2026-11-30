@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A profile adds `work_experience`, the public work history X shows on it. Each entry carries its `title`, `company_name`, `employment_type`, `location`, `description`, start and end month and year, the `company_image` and the linked `company_user` account. A current role has no end month or year. A Community's `creator` carries it too.
+
 ## 0.13.0 (2026-11-24)
 
 [Full changelog from v0.12.0 to v0.13.0](https://github.com/Xquik-dev/x-twitter-scraper-ruby/compare/v0.12.0...v0.13.0)

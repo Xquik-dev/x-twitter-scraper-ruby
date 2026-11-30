@@ -934,6 +934,13 @@ module XTwitterScraper
         sig { params(profile_bio: T::Hash[Symbol, T.anything]).void }
         attr_writer :profile_bio
 
+        # Public work history entries shown on the profile.
+        sig { returns(T.nilable(T::Array[XTwitterScraper::UserProfile::WorkExperience])) }
+        attr_reader :work_experience
+
+        sig { params(work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience::OrHash]).void }
+        attr_writer :work_experience
+
         sig do
           params(
             id: String,
@@ -1019,7 +1026,8 @@ module XTwitterScraper
             verification_reason:
               XTwitterScraper::Models::Community::Creator::VerificationReason::OrHash,
             community_role: String,
-            profile_bio: T::Hash[Symbol, T.anything]
+            profile_bio: T::Hash[Symbol, T.anything],
+            work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience::OrHash]
           ).returns(T.attached_class)
         end
         def self.new(
@@ -1156,7 +1164,9 @@ module XTwitterScraper
           # Community role when returned by community member reads
           community_role: nil,
           # Structured profile bio with entity annotations
-          profile_bio: nil
+          profile_bio: nil,
+          # Public work history entries shown on the profile.
+          work_experience: nil
         )
         end
 
@@ -1243,7 +1253,8 @@ module XTwitterScraper
               verification_reason:
                 XTwitterScraper::Models::Community::Creator::VerificationReason,
               community_role: String,
-              profile_bio: T::Hash[Symbol, T.anything]
+              profile_bio: T::Hash[Symbol, T.anything],
+              work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience]
             }
           )
         end

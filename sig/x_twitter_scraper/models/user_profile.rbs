@@ -323,6 +323,12 @@ module XTwitterScraper
 
       def withheld_scope=: (String) -> String
 
+      attr_reader work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience]?
+
+      def work_experience=: (
+        ::Array[XTwitterScraper::UserProfile::WorkExperience | ::Hash[Symbol, top]]
+      ) -> ::Array[XTwitterScraper::UserProfile::WorkExperience]
+
       def initialize: (
         id: String,
         name: String,
@@ -400,7 +406,8 @@ module XTwitterScraper
         ?verified: bool,
         ?verified_type: String,
         ?withheld_in_countries: ::Array[String],
-        ?withheld_scope: String
+        ?withheld_scope: String,
+        ?work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience | ::Hash[Symbol, top]]
       ) -> void
 
       def to_hash: -> ::Hash[Symbol, top]
@@ -617,6 +624,137 @@ module XTwitterScraper
             ?to_index: Integer,
             ?url: String,
             ?url_type: String
+          ) -> void
+
+          def to_hash: -> ::Hash[Symbol, top]
+        end
+      end
+
+      type work_experience = ::Hash[Symbol, top]
+
+      class WorkExperience < XTwitterScraper::Internal::Type::BaseModel
+        attr_reader company_image: XTwitterScraper::UserProfile::WorkExperience::CompanyImage?
+
+        def company_image=: (
+          XTwitterScraper::UserProfile::WorkExperience::CompanyImage | ::Hash[Symbol, top]
+        ) -> XTwitterScraper::UserProfile::WorkExperience::CompanyImage
+
+        attr_reader company_name: String?
+
+        def company_name=: (String) -> String
+
+        attr_reader company_user: XTwitterScraper::UserProfile::WorkExperience::CompanyUser?
+
+        def company_user=: (
+          XTwitterScraper::UserProfile::WorkExperience::CompanyUser | ::Hash[Symbol, top]
+        ) -> XTwitterScraper::UserProfile::WorkExperience::CompanyUser
+
+        attr_reader description: String?
+
+        def description=: (String) -> String
+
+        attr_reader employment_type: String?
+
+        def employment_type=: (String) -> String
+
+        attr_reader end_month: Integer?
+
+        def end_month=: (Integer) -> Integer
+
+        attr_reader end_year: Integer?
+
+        def end_year=: (Integer) -> Integer
+
+        attr_reader id: String?
+
+        def id=: (String) -> String
+
+        attr_reader location: String?
+
+        def location=: (String) -> String
+
+        attr_reader start_month: Integer?
+
+        def start_month=: (Integer) -> Integer
+
+        attr_reader start_year: Integer?
+
+        def start_year=: (Integer) -> Integer
+
+        attr_reader title: String?
+
+        def title=: (String) -> String
+
+        def initialize: (
+          ?company_image: XTwitterScraper::UserProfile::WorkExperience::CompanyImage | ::Hash[Symbol, top],
+          ?company_name: String,
+          ?company_user: XTwitterScraper::UserProfile::WorkExperience::CompanyUser | ::Hash[Symbol, top],
+          ?description: String,
+          ?employment_type: String,
+          ?end_month: Integer,
+          ?end_year: Integer,
+          ?id: String,
+          ?location: String,
+          ?start_month: Integer,
+          ?start_year: Integer,
+          ?title: String
+        ) -> void
+
+        def to_hash: -> ::Hash[Symbol, top]
+
+        type company_image = ::Hash[Symbol, top]
+
+        class CompanyImage < XTwitterScraper::Internal::Type::BaseModel
+          attr_reader media_id: String?
+
+          def media_id=: (String) -> String
+
+          attr_reader url: String?
+
+          def url=: (String) -> String
+
+          def initialize: (
+            ?media_id: String,
+            ?url: String
+          ) -> void
+
+          def to_hash: -> ::Hash[Symbol, top]
+        end
+
+        type company_user = ::Hash[Symbol, top]
+
+        class CompanyUser < XTwitterScraper::Internal::Type::BaseModel
+          attr_reader id: String?
+
+          def id=: (String) -> String
+
+          attr_reader name: String?
+
+          def name=: (String) -> String
+
+          attr_reader profile_picture: String?
+
+          def profile_picture=: (String) -> String
+
+          attr_reader profile_picture_original: String?
+
+          def profile_picture_original=: (String) -> String
+
+          attr_reader username: String?
+
+          def username=: (String) -> String
+
+          attr_reader verified_type: String?
+
+          def verified_type=: (String) -> String
+
+          def initialize: (
+            ?id: String,
+            ?name: String,
+            ?profile_picture: String,
+            ?profile_picture_original: String,
+            ?username: String,
+            ?verified_type: String
           ) -> void
 
           def to_hash: -> ::Hash[Symbol, top]
