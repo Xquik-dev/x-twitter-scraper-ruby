@@ -13,7 +13,8 @@ module XTwitterScraper
         woeid: Integer,
         location: XTwitterScraper::Models::TrendLocation,
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        next_step: String
       }
 
     class XGetTrendsHistoryResponse < XTwitterScraper::Internal::Type::BaseModel
@@ -37,6 +38,10 @@ module XTwitterScraper
 
       attr_accessor next_cursor: String
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         from_time: Time,
         to_time: Time,
@@ -45,7 +50,8 @@ module XTwitterScraper
         woeid: Integer,
         has_next_page: bool,
         next_cursor: String,
-        ?location: XTwitterScraper::Models::TrendLocation
+        ?location: XTwitterScraper::Models::TrendLocation,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
@@ -56,7 +62,8 @@ module XTwitterScraper
         woeid: Integer,
         location: XTwitterScraper::Models::TrendLocation,
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        next_step: String
       }
 
       type snapshot =

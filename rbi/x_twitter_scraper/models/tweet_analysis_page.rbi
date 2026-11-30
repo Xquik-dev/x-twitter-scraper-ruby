@@ -60,6 +60,14 @@ module XTwitterScraper
       end
       attr_writer :image_filter
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       # Analyzed posts, the posts without an analysis & the totals of the answers.
       # Each row in results costs 2 credits.
       sig do
@@ -73,7 +81,8 @@ module XTwitterScraper
           has_next_page: T::Boolean,
           next_cursor: String,
           topic_filter: XTwitterScraper::TopicFilterSummary::OrHash,
-          image_filter: XTwitterScraper::ImageFilterSummary::OrHash
+          image_filter: XTwitterScraper::ImageFilterSummary::OrHash,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -95,7 +104,10 @@ module XTwitterScraper
         topic_filter: nil,
         # What the image filter asked & how many posts it kept. Present when you
         # send imageShows.
-        image_filter: nil
+        image_filter: nil,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -111,7 +123,8 @@ module XTwitterScraper
             has_next_page: T::Boolean,
             next_cursor: String,
             topic_filter: XTwitterScraper::TopicFilterSummary,
-            image_filter: XTwitterScraper::ImageFilterSummary
+            image_filter: XTwitterScraper::ImageFilterSummary,
+            next_step: String
           }
         )
       end

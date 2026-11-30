@@ -36,7 +36,16 @@ module XTwitterScraper
       #   @return [Integer, nil]
       optional :retry_after_ms, Integer, api_name: :retryAfterMs
 
-      # @!method initialize(error:, message: nil, reason: nil, retry_after: nil, retry_after_ms: nil)
+      # @!attribute next_step
+      #   What to do next. Every JSON error answer has one, except 499 when the caller
+      #   already hung up. A temporary error says to wait, then send the same request
+      #   again. Retry-After names the wait when sent. Any other error names the change it
+      #   needs and says the same request fails the same way.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(error:, message: nil, reason: nil, retry_after: nil, retry_after_ms: nil, next_step: nil)
       #   Error response. Default v1 returns a legacy string error code. Send
       #   `xquik-api-contract: 2026-04-29` to receive the structured best-practice error
       #   object.
@@ -50,6 +59,8 @@ module XTwitterScraper
       #   @param retry_after [Integer] Seconds until the next permitted request.
       #
       #   @param retry_after_ms [Integer] Required wait in milliseconds.
+      #
+      #   @param next_step [String] What to do next. Every JSON error answer has one, except 499 when the caller already hung up. A temporary error says to wait, then send the same request again. Retry-After names the wait when sent. Any other error names the change it needs and says the same request fails the same way.
 
       # @see XTwitterScraper::Models::Error#error
       module Error
@@ -82,6 +93,11 @@ module XTwitterScraper
           INVALID_USER_IDS = :invalid_user_ids
           INVALID_USERNAME = :invalid_username
           INVALID_JSON = :invalid_json
+          INVALID_LANGUAGE = :invalid_language
+          INVALID_LEAGUE = :invalid_league
+          INVALID_GAME_ID = :invalid_game_id
+          UNSUPPORTED_LEAGUE = :unsupported_league
+          GAME_NOT_FOUND = :game_not_found
           INSUFFICIENT_CREDITS = :insufficient_credits
           LOGIN_COOLDOWN = :login_cooldown
           LOGIN_FAILED = :login_failed
@@ -221,6 +237,11 @@ module XTwitterScraper
             INVALID_USER_IDS = :invalid_user_ids
             INVALID_USERNAME = :invalid_username
             INVALID_JSON = :invalid_json
+            INVALID_LANGUAGE = :invalid_language
+            INVALID_LEAGUE = :invalid_league
+            INVALID_GAME_ID = :invalid_game_id
+            UNSUPPORTED_LEAGUE = :unsupported_league
+            GAME_NOT_FOUND = :game_not_found
             INSUFFICIENT_CREDITS = :insufficient_credits
             LOGIN_COOLDOWN = :login_cooldown
             LOGIN_FAILED = :login_failed

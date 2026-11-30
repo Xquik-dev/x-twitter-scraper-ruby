@@ -23,7 +23,14 @@ module XTwitterScraper
       #   @return [String]
       required :next_cursor, String
 
-      # @!method initialize(notes:, has_next_page:, next_cursor:)
+      # @!attribute next_step
+      #   What to do next. Only a page with more pages has it, and a final page leaves it
+      #   out.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(notes:, has_next_page:, next_cursor:, next_step: nil)
       #   1 page of Community Notes. Follow next_cursor while the response reports more
       #   pages.
       #
@@ -32,6 +39,8 @@ module XTwitterScraper
       #   @param has_next_page [Boolean]
       #
       #   @param next_cursor [String] Cursor for the next page. Send it unchanged. Each next page arrives fast.
+      #
+      #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
     end
   end
 end

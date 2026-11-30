@@ -10,7 +10,8 @@ module XTwitterScraper
         message: String,
         reason: String,
         retry_after: Integer,
-        retry_after_ms: Integer
+        retry_after_ms: Integer,
+        next_step: String
       }
 
     class Error < XTwitterScraper::Internal::Type::BaseModel
@@ -32,12 +33,17 @@ module XTwitterScraper
 
       def retry_after_ms=: (Integer) -> Integer
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         error: XTwitterScraper::Models::Error::error,
         ?message: String,
         ?reason: String,
         ?retry_after: Integer,
-        ?retry_after_ms: Integer
+        ?retry_after_ms: Integer,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
@@ -45,7 +51,8 @@ module XTwitterScraper
         message: String,
         reason: String,
         retry_after: Integer,
-        retry_after_ms: Integer
+        retry_after_ms: Integer,
+        next_step: String
       }
 
       type error =
@@ -76,6 +83,11 @@ module XTwitterScraper
           | :invalid_user_ids
           | :invalid_username
           | :invalid_json
+          | :invalid_language
+          | :invalid_league
+          | :invalid_game_id
+          | :unsupported_league
+          | :game_not_found
           | :insufficient_credits
           | :login_cooldown
           | :login_failed
@@ -189,6 +201,11 @@ module XTwitterScraper
           INVALID_USER_IDS: :invalid_user_ids
           INVALID_USERNAME: :invalid_username
           INVALID_JSON: :invalid_json
+          INVALID_LANGUAGE: :invalid_language
+          INVALID_LEAGUE: :invalid_league
+          INVALID_GAME_ID: :invalid_game_id
+          UNSUPPORTED_LEAGUE: :unsupported_league
+          GAME_NOT_FOUND: :game_not_found
           INSUFFICIENT_CREDITS: :insufficient_credits
           LOGIN_COOLDOWN: :login_cooldown
           LOGIN_FAILED: :login_failed
@@ -329,6 +346,11 @@ module XTwitterScraper
             | :invalid_user_ids
             | :invalid_username
             | :invalid_json
+            | :invalid_language
+            | :invalid_league
+            | :invalid_game_id
+            | :unsupported_league
+            | :game_not_found
             | :insufficient_credits
             | :login_cooldown
             | :login_failed
@@ -442,6 +464,11 @@ module XTwitterScraper
             INVALID_USER_IDS: :invalid_user_ids
             INVALID_USERNAME: :invalid_username
             INVALID_JSON: :invalid_json
+            INVALID_LANGUAGE: :invalid_language
+            INVALID_LEAGUE: :invalid_league
+            INVALID_GAME_ID: :invalid_game_id
+            UNSUPPORTED_LEAGUE: :unsupported_league
+            GAME_NOT_FOUND: :game_not_found
             INSUFFICIENT_CREDITS: :insufficient_credits
             LOGIN_COOLDOWN: :login_cooldown
             LOGIN_FAILED: :login_failed

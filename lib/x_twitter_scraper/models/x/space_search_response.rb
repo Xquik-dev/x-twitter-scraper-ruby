@@ -27,12 +27,21 @@ module XTwitterScraper
         #   @return [String]
         required :next_cursor, String
 
-        # @!method initialize(spaces:, has_next_page:, next_cursor:)
+        # @!attribute next_step
+        #   What to do next. Only a page with more pages has it, and a final page leaves it
+        #   out.
+        #
+        #   @return [String, nil]
+        optional :next_step, String
+
+        # @!method initialize(spaces:, has_next_page:, next_cursor:, next_step: nil)
         #   @param spaces [Array<XTwitterScraper::Models::Space>] Public Spaces, each once. Latest & Top list them in the order the posts share them. Live & Upcoming keep X's order.
         #
         #   @param has_next_page [Boolean]
         #
         #   @param next_cursor [String] Cursor for the next page. Send it unchanged. Each next page arrives fast.
+        #
+        #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
       end
     end
   end

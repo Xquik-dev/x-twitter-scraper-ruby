@@ -109,6 +109,14 @@ module XTwitterScraper
       sig { returns(T.nilable(String)) }
       attr_accessor :query
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       sig do
         params(
           tweets: T::Array[XTwitterScraper::Models::SearchTweet::OrHash],
@@ -122,7 +130,8 @@ module XTwitterScraper
           hidden_timeline: T::Boolean,
           searched_query: String,
           search_context:
-            XTwitterScraper::Models::SportsGamePosts::SearchContext::OrHash
+            XTwitterScraper::Models::SportsGamePosts::SearchContext::OrHash,
+            next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -152,7 +161,10 @@ module XTwitterScraper
         # What X shows beside a search's posts, the same for everyone. Present on a search
         # for a cashtag X has a card for, such as $BTC. Cashtag searches add X's ticker
         # card in `searchContext`.
-        search_context: nil
+        search_context: nil,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -171,7 +183,8 @@ module XTwitterScraper
             searched_query: String,
             search_context:
               XTwitterScraper::Models::SportsGamePosts::SearchContext,
-            query: T.nilable(String)
+            query: T.nilable(String),
+            next_step: String
           }
         )
       end

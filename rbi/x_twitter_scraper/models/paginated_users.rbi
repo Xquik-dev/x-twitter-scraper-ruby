@@ -46,6 +46,14 @@ module XTwitterScraper
       end
       attr_writer :end_reason
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       # Paginated user profiles. No-mode follower, following, and verified follower
       # requests merge independent views automatically. Response fields, page size,
       # aliases, filters, and per-returned-profile billing stay unchanged. Existing
@@ -57,7 +65,8 @@ module XTwitterScraper
           next_cursor: String,
           users: T::Array[XTwitterScraper::UserProfile::OrHash],
           filtered_count: Integer,
-          end_reason: XTwitterScraper::Models::CoverageEndReason::OrSymbol
+          end_reason: XTwitterScraper::Models::CoverageEndReason::OrSymbol,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -69,7 +78,10 @@ module XTwitterScraper
         # Present on a last page that X cut short. `stalled` means X returned no new
         # results 2 times in a row, 30 s apart. The list may hold more. Read it again
         # later without cursor.
-        end_reason: nil
+        end_reason: nil,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -80,7 +92,8 @@ module XTwitterScraper
             next_cursor: String,
             users: T::Array[XTwitterScraper::UserProfile],
             filtered_count: Integer,
-            end_reason: XTwitterScraper::Models::CoverageEndReason::TaggedSymbol
+            end_reason: XTwitterScraper::Models::CoverageEndReason::TaggedSymbol,
+            next_step: String
           }
         )
       end

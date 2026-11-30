@@ -50,6 +50,16 @@ module XTwitterScraper
       sig { params(retry_after_ms: Integer).void }
       attr_writer :retry_after_ms
 
+      # What to do next. Every JSON error answer has one, except 499 when the caller
+      # already hung up. A temporary error says to wait, then send the same request
+      # again. Retry-After names the wait when sent. Any other error names the change it
+      # needs and says the same request fails the same way.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       # Error response. Default v1 returns a legacy string error code. Send
       # `xquik-api-contract: 2026-04-29` to receive the structured best-practice error
       # object.
@@ -63,7 +73,8 @@ module XTwitterScraper
           message: String,
           reason: String,
           retry_after: Integer,
-          retry_after_ms: Integer
+          retry_after_ms: Integer,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -75,7 +86,12 @@ module XTwitterScraper
         # Seconds until the next permitted request.
         retry_after: nil,
         # Required wait in milliseconds.
-        retry_after_ms: nil
+        retry_after_ms: nil,
+        # What to do next. Every JSON error answer has one, except 499 when the caller
+        # already hung up. A temporary error says to wait, then send the same request
+        # again. Retry-After names the wait when sent. Any other error names the change it
+        # needs and says the same request fails the same way.
+        next_step: nil
       )
       end
 
@@ -90,7 +106,8 @@ module XTwitterScraper
             message: String,
             reason: String,
             retry_after: Integer,
-            retry_after_ms: Integer
+            retry_after_ms: Integer,
+            next_step: String
           }
         )
       end
@@ -215,6 +232,31 @@ module XTwitterScraper
           INVALID_JSON =
             T.let(
               :invalid_json,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_LANGUAGE =
+            T.let(
+              :invalid_language,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_LEAGUE =
+            T.let(
+              :invalid_league,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_GAME_ID =
+            T.let(
+              :invalid_game_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          UNSUPPORTED_LEAGUE =
+            T.let(
+              :unsupported_league,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          GAME_NOT_FOUND =
+            T.let(
+              :game_not_found,
               XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
             )
           INSUFFICIENT_CREDITS =
@@ -836,6 +878,31 @@ module XTwitterScraper
             INVALID_JSON =
               T.let(
                 :invalid_json,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_LANGUAGE =
+              T.let(
+                :invalid_language,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_LEAGUE =
+              T.let(
+                :invalid_league,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_GAME_ID =
+              T.let(
+                :invalid_game_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            UNSUPPORTED_LEAGUE =
+              T.let(
+                :unsupported_league,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            GAME_NOT_FOUND =
+              T.let(
+                :game_not_found,
                 XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
               )
             INSUFFICIENT_CREDITS =

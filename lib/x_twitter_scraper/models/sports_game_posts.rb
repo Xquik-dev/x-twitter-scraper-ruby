@@ -78,7 +78,14 @@ module XTwitterScraper
       #   @return [String, nil]
       required :query, String, nil?: true
 
-      # @!method initialize(tweets:, has_next_page:, next_cursor:, query:, filtered_count: nil, end_reason: nil, read_back_to: nil, window_complete: nil, hidden_timeline: nil, searched_query: nil, search_context: nil)
+      # @!attribute next_step
+      #   What to do next. Only a page with more pages has it, and a final page leaves it
+      #   out.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(tweets:, has_next_page:, next_cursor:, query:, filtered_count: nil, end_reason: nil, read_back_to: nil, window_complete: nil, hidden_timeline: nil, searched_query: nil, search_context: nil, next_step: nil)
       #   A page of 1 game's posts, in Xquik's post shape. Pass next_cursor as cursor for
       #   the next page.
       #
@@ -103,6 +110,8 @@ module XTwitterScraper
       #   @param searched_query [String] The query that ran, when it differs from your q.
       #
       #   @param search_context [XTwitterScraper::Models::SportsGamePosts::SearchContext] What X shows beside a search's posts, the same for everyone. Present on a search for a cashtag X has a card for, such as $BTC. Cashtag searches add X's ticker card in `searchContext`.
+      #
+      #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
       class SearchContext < XTwitterScraper::Internal::Type::BaseModel
         # @!attribute smart_tag

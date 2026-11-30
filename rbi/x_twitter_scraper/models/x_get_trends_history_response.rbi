@@ -68,6 +68,14 @@ module XTwitterScraper
       sig { returns(String) }
       attr_accessor :next_cursor
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       sig do
         params(
           from_time: Time,
@@ -80,7 +88,8 @@ module XTwitterScraper
           woeid: Integer,
           has_next_page: T::Boolean,
           next_cursor: String,
-          location: XTwitterScraper::Models::TrendLocation::OrHash
+          location: XTwitterScraper::Models::TrendLocation::OrHash,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -101,7 +110,10 @@ module XTwitterScraper
         next_cursor:,
         # The place the request named by country or location. Absent when it sent a woeid
         # or named no place.
-        location: nil
+        location: nil,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -118,7 +130,8 @@ module XTwitterScraper
             woeid: Integer,
             location: XTwitterScraper::Models::TrendLocation,
             has_next_page: T::Boolean,
-            next_cursor: String
+            next_cursor: String,
+            next_step: String
           }
         )
       end

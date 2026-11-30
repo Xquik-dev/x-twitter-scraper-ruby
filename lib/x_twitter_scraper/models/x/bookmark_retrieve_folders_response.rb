@@ -27,12 +27,21 @@ module XTwitterScraper
         #   @return [String]
         required :next_cursor, String
 
-        # @!method initialize(folders:, has_next_page:, next_cursor:)
+        # @!attribute next_step
+        #   What to do next. Only a page with more pages has it, and a final page leaves it
+        #   out.
+        #
+        #   @return [String, nil]
+        optional :next_step, String
+
+        # @!method initialize(folders:, has_next_page:, next_cursor:, next_step: nil)
         #   @param folders [Array<XTwitterScraper::Models::X::BookmarkRetrieveFoldersResponse::Folder>]
         #
         #   @param has_next_page [Boolean] Always false for the current bookmark folder route
         #
         #   @param next_cursor [String] Always empty for the current bookmark folder route
+        #
+        #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
         class Folder < XTwitterScraper::Internal::Type::BaseModel
           # @!attribute id

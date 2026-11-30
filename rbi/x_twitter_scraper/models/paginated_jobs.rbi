@@ -28,18 +28,30 @@ module XTwitterScraper
       sig { returns(String) }
       attr_accessor :next_cursor
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       sig do
         params(
           jobs: T::Array[XTwitterScraper::Models::Job::OrHash],
           has_next_page: T::Boolean,
-          next_cursor: String
+          next_cursor: String,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
         jobs:,
         has_next_page:,
         # Cursor for the next page. Send it unchanged. Each next page arrives fast.
-        next_cursor:
+        next_cursor:,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -48,7 +60,8 @@ module XTwitterScraper
           {
             jobs: T::Array[XTwitterScraper::Models::Job],
             has_next_page: T::Boolean,
-            next_cursor: String
+            next_cursor: String,
+            next_step: String
           }
         )
       end
