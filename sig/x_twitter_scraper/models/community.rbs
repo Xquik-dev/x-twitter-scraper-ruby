@@ -261,7 +261,8 @@ module XTwitterScraper
           subscribers_count: Integer,
           verification_reason: XTwitterScraper::Models::Community::Creator::VerificationReason,
           community_role: String,
-          profile_bio: ::Hash[Symbol, top]
+          profile_bio: ::Hash[Symbol, top],
+          work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience]
         }
 
       class Creator < XTwitterScraper::Internal::Type::BaseModel
@@ -587,6 +588,12 @@ module XTwitterScraper
 
         def profile_bio=: (::Hash[Symbol, top]) -> ::Hash[Symbol, top]
 
+        attr_reader work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience]?
+
+        def work_experience=: (
+          ::Array[XTwitterScraper::UserProfile::WorkExperience | ::Hash[Symbol, top]]
+        ) -> ::Array[XTwitterScraper::UserProfile::WorkExperience]
+
         def initialize: (
           id: String,
           username: String,
@@ -664,7 +671,8 @@ module XTwitterScraper
           ?subscribers_count: Integer,
           ?verification_reason: XTwitterScraper::Models::Community::Creator::VerificationReason,
           ?community_role: String,
-          ?profile_bio: ::Hash[Symbol, top]
+          ?profile_bio: ::Hash[Symbol, top],
+          ?work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience | ::Hash[Symbol, top]]
         ) -> void
 
         def to_hash: -> {
@@ -744,7 +752,8 @@ module XTwitterScraper
           subscribers_count: Integer,
           verification_reason: XTwitterScraper::Models::Community::Creator::VerificationReason,
           community_role: String,
-          profile_bio: ::Hash[Symbol, top]
+          profile_bio: ::Hash[Symbol, top],
+          work_experience: ::Array[XTwitterScraper::UserProfile::WorkExperience]
         }
 
         type username_changes = { count: Integer, last_changed_at: Time }

@@ -545,6 +545,13 @@ module XTwitterScraper
       sig { params(withheld_scope: String).void }
       attr_writer :withheld_scope
 
+      # Public work history entries shown on the profile.
+      sig { returns(T.nilable(T::Array[XTwitterScraper::UserProfile::WorkExperience])) }
+      attr_reader :work_experience
+
+      sig { params(work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience::OrHash]).void }
+      attr_writer :work_experience
+
       # X user profile with bio, follower counts, and verification status.
       sig do
         params(
@@ -628,7 +635,8 @@ module XTwitterScraper
           verified: T::Boolean,
           verified_type: String,
           withheld_in_countries: T::Array[String],
-          withheld_scope: String
+          withheld_scope: String,
+          work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience::OrHash]
         ).returns(T.attached_class)
       end
       def self.new(
@@ -755,7 +763,9 @@ module XTwitterScraper
         verified_type: nil,
         withheld_in_countries: nil,
         # Whether X withholds a post or user
-        withheld_scope: nil
+        withheld_scope: nil,
+        # Public work history entries shown on the profile.
+        work_experience: nil
       )
       end
 
@@ -841,7 +851,8 @@ module XTwitterScraper
             verified: T::Boolean,
             verified_type: String,
             withheld_in_countries: T::Array[String],
-            withheld_scope: String
+            withheld_scope: String,
+            work_experience: T::Array[XTwitterScraper::UserProfile::WorkExperience]
           }
         )
       end
@@ -1362,6 +1373,297 @@ module XTwitterScraper
                 to_index: Integer,
                 url: String,
                 url_type: String
+              }
+            )
+          end
+          def to_hash
+          end
+        end
+      end
+
+      class WorkExperience < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(XTwitterScraper::UserProfile::WorkExperience, XTwitterScraper::Internal::AnyHash)
+          end
+
+        # Company logo image attached to a work experience entry.
+        sig { returns(T.nilable(XTwitterScraper::UserProfile::WorkExperience::CompanyImage)) }
+        attr_reader :company_image
+
+        sig { params(company_image: XTwitterScraper::UserProfile::WorkExperience::CompanyImage::OrHash).void }
+        attr_writer :company_image
+
+        # Employer or organization name.
+        sig { returns(T.nilable(String)) }
+        attr_reader :company_name
+
+        sig { params(company_name: String).void }
+        attr_writer :company_name
+
+        # X account linked to a work experience entry.
+        sig { returns(T.nilable(XTwitterScraper::UserProfile::WorkExperience::CompanyUser)) }
+        attr_reader :company_user
+
+        sig { params(company_user: XTwitterScraper::UserProfile::WorkExperience::CompanyUser::OrHash).void }
+        attr_writer :company_user
+
+        # Role summary text.
+        sig { returns(T.nilable(String)) }
+        attr_reader :description
+
+        sig { params(description: String).void }
+        attr_writer :description
+
+        # Employment type reported by X.
+        sig { returns(T.nilable(String)) }
+        attr_reader :employment_type
+
+        sig { params(employment_type: String).void }
+        attr_writer :employment_type
+
+        # End month from 1 to 12. Omitted for current roles.
+        sig { returns(T.nilable(Integer)) }
+        attr_reader :end_month
+
+        sig { params(end_month: Integer).void }
+        attr_writer :end_month
+
+        # End year. Omitted for current roles.
+        sig { returns(T.nilable(Integer)) }
+        attr_reader :end_year
+
+        sig { params(end_year: Integer).void }
+        attr_writer :end_year
+
+        # Entry ID assigned by X.
+        sig { returns(T.nilable(String)) }
+        attr_reader :id
+
+        sig { params(id: String).void }
+        attr_writer :id
+
+        # Job location text.
+        sig { returns(T.nilable(String)) }
+        attr_reader :location
+
+        sig { params(location: String).void }
+        attr_writer :location
+
+        # Start month from 1 to 12.
+        sig { returns(T.nilable(Integer)) }
+        attr_reader :start_month
+
+        sig { params(start_month: Integer).void }
+        attr_writer :start_month
+
+        # Start year.
+        sig { returns(T.nilable(Integer)) }
+        attr_reader :start_year
+
+        sig { params(start_year: Integer).void }
+        attr_writer :start_year
+
+        # Job title or role.
+        sig { returns(T.nilable(String)) }
+        attr_reader :title
+
+        sig { params(title: String).void }
+        attr_writer :title
+
+        # Public work experience entry shown on an X profile.
+        sig do
+          params(
+            company_image: XTwitterScraper::UserProfile::WorkExperience::CompanyImage::OrHash,
+            company_name: String,
+            company_user: XTwitterScraper::UserProfile::WorkExperience::CompanyUser::OrHash,
+            description: String,
+            employment_type: String,
+            end_month: Integer,
+            end_year: Integer,
+            id: String,
+            location: String,
+            start_month: Integer,
+            start_year: Integer,
+            title: String
+          ).returns(T.attached_class)
+        end
+        def self.new(
+          # Company logo image attached to a work experience entry.
+          company_image: nil,
+          # Employer or organization name.
+          company_name: nil,
+          # X account linked to a work experience entry.
+          company_user: nil,
+          # Role summary text.
+          description: nil,
+          # Employment type reported by X.
+          employment_type: nil,
+          # End month from 1 to 12. Omitted for current roles.
+          end_month: nil,
+          # End year. Omitted for current roles.
+          end_year: nil,
+          # Entry ID assigned by X.
+          id: nil,
+          # Job location text.
+          location: nil,
+          # Start month from 1 to 12.
+          start_month: nil,
+          # Start year.
+          start_year: nil,
+          # Job title or role.
+          title: nil
+        )
+        end
+
+        sig do
+          override.returns(
+            {
+              company_image: XTwitterScraper::UserProfile::WorkExperience::CompanyImage,
+              company_name: String,
+              company_user: XTwitterScraper::UserProfile::WorkExperience::CompanyUser,
+              description: String,
+              employment_type: String,
+              end_month: Integer,
+              end_year: Integer,
+              id: String,
+              location: String,
+              start_month: Integer,
+              start_year: Integer,
+              title: String
+            }
+          )
+        end
+        def to_hash
+        end
+
+        class CompanyImage < XTwitterScraper::Internal::Type::BaseModel
+          OrHash =
+            T.type_alias do
+              T.any(XTwitterScraper::UserProfile::WorkExperience::CompanyImage, XTwitterScraper::Internal::AnyHash)
+            end
+
+          # X media ID of the company image.
+          sig { returns(T.nilable(String)) }
+          attr_reader :media_id
+
+          sig { params(media_id: String).void }
+          attr_writer :media_id
+
+          # Full-size company image URL.
+          sig { returns(T.nilable(String)) }
+          attr_reader :url
+
+          sig { params(url: String).void }
+          attr_writer :url
+
+          # Company logo image attached to a work experience entry.
+          sig do
+            params(
+              media_id: String,
+              url: String
+            ).returns(T.attached_class)
+          end
+          def self.new(
+            # X media ID of the company image.
+            media_id: nil,
+            # Full-size company image URL.
+            url: nil
+          )
+          end
+
+          sig do
+            override.returns(
+              {
+                media_id: String,
+                url: String
+              }
+            )
+          end
+          def to_hash
+          end
+        end
+
+        class CompanyUser < XTwitterScraper::Internal::Type::BaseModel
+          OrHash =
+            T.type_alias do
+              T.any(XTwitterScraper::UserProfile::WorkExperience::CompanyUser, XTwitterScraper::Internal::AnyHash)
+            end
+
+          sig { returns(T.nilable(String)) }
+          attr_reader :id
+
+          sig { params(id: String).void }
+          attr_writer :id
+
+          # Display name of the linked company account.
+          sig { returns(T.nilable(String)) }
+          attr_reader :name
+
+          sig { params(name: String).void }
+          attr_writer :name
+
+          # Profile picture URL at 48 px.
+          sig { returns(T.nilable(String)) }
+          attr_reader :profile_picture
+
+          sig { params(profile_picture: String).void }
+          attr_writer :profile_picture
+
+          # Full-size profile picture URL.
+          sig { returns(T.nilable(String)) }
+          attr_reader :profile_picture_original
+
+          sig { params(profile_picture_original: String).void }
+          attr_writer :profile_picture_original
+
+          sig { returns(T.nilable(String)) }
+          attr_reader :username
+
+          sig { params(username: String).void }
+          attr_writer :username
+
+          # Verification category, such as Business.
+          sig { returns(T.nilable(String)) }
+          attr_reader :verified_type
+
+          sig { params(verified_type: String).void }
+          attr_writer :verified_type
+
+          # X account linked to a work experience entry.
+          sig do
+            params(
+              id: String,
+              name: String,
+              profile_picture: String,
+              profile_picture_original: String,
+              username: String,
+              verified_type: String
+            ).returns(T.attached_class)
+          end
+          def self.new(
+            id: nil,
+            # Display name of the linked company account.
+            name: nil,
+            # Profile picture URL at 48 px.
+            profile_picture: nil,
+            # Full-size profile picture URL.
+            profile_picture_original: nil,
+            username: nil,
+            # Verification category, such as Business.
+            verified_type: nil
+          )
+          end
+
+          sig do
+            override.returns(
+              {
+                id: String,
+                name: String,
+                profile_picture: String,
+                profile_picture_original: String,
+                username: String,
+                verified_type: String
               }
             )
           end

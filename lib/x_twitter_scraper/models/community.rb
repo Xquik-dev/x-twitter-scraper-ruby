@@ -683,7 +683,15 @@ module XTwitterScraper
         #   @return [Hash{Symbol=>Object}, nil]
         optional :profile_bio, XTwitterScraper::Internal::Type::HashOf[XTwitterScraper::Internal::Type::Unknown]
 
-        # @!method initialize(id:, username:, verified:, name: nil, description: nil, followers: nil, following: nil, is_blue_verified: nil, is_verified: nil, profile_picture: nil, profile_picture_original: nil, cover_picture: nil, profile_banner_url: nil, location: nil, account_based_in: nil, account_based_in_unavailable: nil, account_based_in_accurate: nil, connected_via: nil, connected_via_accurate: nil, affiliate_username: nil, email: nil, contact_info: nil, username_changes: nil, birthdate: nil, retweeted_at: nil, created_at: nil, statuses_count: nil, media_count: nil, protected: nil, url: nil, favourites_count: nil, has_custom_timelines: nil, is_translator: nil, withheld_in_countries: nil, withheld_scope: nil, possibly_sensitive: nil, professional: nil, grok_translated_bio: nil, pinned_tweet_ids: nil, is_automated: nil, automated_by: nil, unavailable: nil, unavailable_reason: nil, verified_type: nil, affiliates_highlighted_label: nil, business_account_affiliates_count: nil, creator_subscriptions_count: nil, has_graduated_access: nil, has_hidden_subscriptions_on_profile: nil, highlights_info: nil, identity_verification: nil, is_profile_translatable: nil, parody_commentary_fan_label: nil, profile_description_language: nil, profile_image_shape: nil, profile_interstitial_type: nil, profile_sort_enabled: nil, profile_translator_type: nil, redirects_to_username: nil, super_follow_eligible: nil, super_follows_user_profile_active: nil, tip_jar: nil, listed_count: nil, fast_followers_count: nil, normal_followers_count: nil, default_profile: nil, default_profile_image: nil, has_extended_profile: nil, is_translation_enabled: nil, geo_enabled: nil, advertiser_account_type: nil, advertiser_account_service_levels: nil, business_profile_state: nil, subscribers_count: nil, verification_reason: nil, community_role: nil, profile_bio: nil)
+        # @!attribute work_experience
+        #   Public work history entries shown on the profile.
+        #
+        #   @return [Array<XTwitterScraper::Models::UserProfile::WorkExperience>, nil]
+        optional :work_experience,
+                 -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::UserProfile::WorkExperience] },
+                 api_name: :workExperience
+
+        # @!method initialize(id:, username:, verified:, name: nil, description: nil, followers: nil, following: nil, is_blue_verified: nil, is_verified: nil, profile_picture: nil, profile_picture_original: nil, cover_picture: nil, profile_banner_url: nil, location: nil, account_based_in: nil, account_based_in_unavailable: nil, account_based_in_accurate: nil, connected_via: nil, connected_via_accurate: nil, affiliate_username: nil, email: nil, contact_info: nil, username_changes: nil, birthdate: nil, retweeted_at: nil, created_at: nil, statuses_count: nil, media_count: nil, protected: nil, url: nil, favourites_count: nil, has_custom_timelines: nil, is_translator: nil, withheld_in_countries: nil, withheld_scope: nil, possibly_sensitive: nil, professional: nil, grok_translated_bio: nil, pinned_tweet_ids: nil, is_automated: nil, automated_by: nil, unavailable: nil, unavailable_reason: nil, verified_type: nil, affiliates_highlighted_label: nil, business_account_affiliates_count: nil, creator_subscriptions_count: nil, has_graduated_access: nil, has_hidden_subscriptions_on_profile: nil, highlights_info: nil, identity_verification: nil, is_profile_translatable: nil, parody_commentary_fan_label: nil, profile_description_language: nil, profile_image_shape: nil, profile_interstitial_type: nil, profile_sort_enabled: nil, profile_translator_type: nil, redirects_to_username: nil, super_follow_eligible: nil, super_follows_user_profile_active: nil, tip_jar: nil, listed_count: nil, fast_followers_count: nil, normal_followers_count: nil, default_profile: nil, default_profile_image: nil, has_extended_profile: nil, is_translation_enabled: nil, geo_enabled: nil, advertiser_account_type: nil, advertiser_account_service_levels: nil, business_profile_state: nil, subscribers_count: nil, verification_reason: nil, community_role: nil, profile_bio: nil, work_experience: nil)
         #   The creator's public profile, or the ID, username and badge alone when X sends
         #   no profile
         #
@@ -840,6 +848,8 @@ module XTwitterScraper
         #   @param community_role [String] Community role when returned by community member reads
         #
         #   @param profile_bio [Hash{Symbol=>Object}] Structured profile bio with entity annotations
+        #
+        #   @param work_experience [Array<XTwitterScraper::Models::UserProfile::WorkExperience>] Public work history entries shown on the profile.
 
         class UsernameChanges < XTwitterScraper::Internal::Type::BaseModel
           # @!attribute count
