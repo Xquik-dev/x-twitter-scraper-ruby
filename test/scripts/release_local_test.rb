@@ -95,7 +95,9 @@ class ReleaseLocalScriptTest < Minitest::Test
     "an_exported_security_function" => {"BASH_FUNC_security%%" => READER}
   }.freeze
   LAUNCHES = {
-    "by_its_path" => [], "with_bash" => %w[bash], "with_a_traced_bash" => %w[bash -x],
+    "by_its_path" => [],
+    "with_bash" => %w[bash],
+    "with_a_traced_bash" => %w[bash -x],
     "with_a_traced_privileged_bash" => %w[bash -px]
   }.freeze
   CHECK_LOCAL_STUB = "#!/bin/sh\necho ran >>\"$FAKE_LOGS/check-local\"\n"
@@ -508,8 +510,10 @@ class ReleaseLocalScriptTest < Minitest::Test
 
   def test_an_inherited_github_token_reaches_only_gh
     tokens = {
-      "GH_TOKEN" => "not-a-real-github-token", "GITHUB_TOKEN" => "not-a-real-github-token",
-      "EXPECTED_GH_TOKEN" => "not-a-real-github-token", "status_token" => "exported-fixture"
+      "GH_TOKEN" => "not-a-real-github-token",
+      "GITHUB_TOKEN" => "not-a-real-github-token",
+      "EXPECTED_GH_TOKEN" => "not-a-real-github-token",
+      "status_token" => "exported-fixture"
     }
 
     assert_no_secret_shown(release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456").merge(tokens)))
