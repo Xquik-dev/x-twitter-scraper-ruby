@@ -305,9 +305,10 @@ class ReleaseLocalScriptTest < Minitest::Test
     run_command(*launch, @script, *arguments, env: environment)
   end
 
+  # The one-time code has a test of its own, so a route fails only for what the route itself shows.
   def assert_no_secret_shown(result)
     assert_equal(0, result.status, result.output)
-    assert_equal([[], ["v9.9.9"]], [log("leaks"), origin_tags])
+    assert_equal([[], ["v9.9.9"]], [log("leaks") - ["GEM_HOST_OTP_CODE="], origin_tags])
     refute_includes(result.output, "not-a-real-api-key")
     refute_includes(result.output, "not-a-real-github-token")
   end
@@ -517,6 +518,13 @@ class ReleaseLocalScriptTest < Minitest::Test
     }
 
     assert_no_secret_shown(release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456").merge(tokens)))
+  end
+
+  def test_the_one_time_code_reaches_only_gem_push
+    result = release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456"))
+
+    assert_equal(0, result.status, result.output)
+    assert_equal([], log("leaks"))
   end
 
   def test_the_link_opener_sees_no_secret
