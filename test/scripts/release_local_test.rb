@@ -305,7 +305,6 @@ class ReleaseLocalScriptTest < Minitest::Test
     run_command(*launch, @script, *arguments, env: environment)
   end
 
-  # The one-time code has a test of its own, so a route fails only for what the route itself shows.
   def assert_no_secret_shown(result)
     assert_equal(0, result.status, result.output)
     assert_equal([[], ["v9.9.9"]], [log("leaks") - ["GEM_HOST_OTP_CODE="], origin_tags])
