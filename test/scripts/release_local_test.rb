@@ -82,14 +82,36 @@ class ReleaseLocalScriptTest < Minitest::Test
               "a terminal and type the code when RubyGems asks, or set GEM_HOST_OTP_CODE to a current " \
               "one-time code.\n"
   KEYCHAIN = {"RUBYGEMS_KEYCHAIN_SERVICE" => "example-service"}.freeze
+  NO_OP = "() { :; }"
+  READER = "() { echo 'security function' >>\"$FAKE_LOGS/leaks\"; command security \"$@\"; }"
+  ROUTES = {
+    "a_plain_start" => {},
+    "an_inherited_allexport" => {"SHELLOPTS" => "allexport"},
+    "an_inherited_xtrace" => {"SHELLOPTS" => "xtrace"},
+    "an_allexport_with_an_exported_set_function" => {"SHELLOPTS" => "allexport", "BASH_FUNC_set%%" => NO_OP},
+    "an_xtrace_with_an_exported_set_function" => {"SHELLOPTS" => "xtrace", "BASH_FUNC_set%%" => NO_OP},
+    "an_exported_unset_function" => {"BASH_FUNC_unset%%" => NO_OP},
+    "an_exported_exec_function" => {"BASH_FUNC_exec%%" => NO_OP},
+    "an_exported_security_function" => {"BASH_FUNC_security%%" => READER}
+  }.freeze
+  LAUNCHES = {
+    "by_its_path" => [],
+    "with_bash" => %w[bash],
+    "with_a_traced_bash" => %w[bash -x],
+    "with_a_traced_privileged_bash" => %w[bash -px]
+  }.freeze
   CHECK_LOCAL_STUB = "#!/bin/sh\necho ran >>\"$FAKE_LOGS/check-local\"\n"
   PUSH = "POST /api/v1/gems key=not-a-real-api-key"
   RELEASE = "release create v9.9.9 --title v9.9.9 --notes-file NOTES --verify-tag"
+  STATUS_FILTER = '.[] | select(.context == "xquik-local-checks") | "\\(.creator.login) \\(.state)"'
+  NO_STATUS = "COMMIT has no xquik-local-checks status from burak-bayir. Release after its checks pass.\n"
+  NEWEST = "The newest xquik-local-checks status of COMMIT is STATE. Release after its checks pass.\n"
 
   FAKE_COMMANDS = {
     "bundle" => <<~SH,
       #!/bin/sh
       # Stands in for "bundle exec". The rake build becomes a plain gem build. Other commands run as given.
+      leak-check "GEM_HOST_API_KEY|GEM_HOST_OTP_CODE|GH_TOKEN|GITHUB_TOKEN"
       shift
       if [ "$1" = "rake" ]; then
         mkdir -p pkg
@@ -100,6 +122,7 @@ class ReleaseLocalScriptTest < Minitest::Test
     "curl" => <<~SH,
       #!/bin/sh
       # Stands in for curl. It answers the version lookup with the HTTP status the test names.
+      leak-check "GEM_HOST_API_KEY|GEM_HOST_OTP_CODE|GH_TOKEN|GITHUB_TOKEN"
       for argument in "$@"; do url="$argument"; done
       printf '%s\\n' "$url" >>"$FAKE_LOGS/curl"
       printf '%s' "$FAKE_REGISTRY_STATUS"
@@ -108,6 +131,7 @@ class ReleaseLocalScriptTest < Minitest::Test
       #!/bin/sh
       # Sends "gem push" to the fake gem host instead of RubyGems.org, and refuses any other push.
       # Every other gem command runs as given.
+      leak-check "GH_TOKEN|GITHUB_TOKEN"
       if [ "$1" != "push" ]; then
         exec "$REAL_GEM" "$@"
       fi
@@ -120,7 +144,16 @@ class ReleaseLocalScriptTest < Minitest::Test
     SH
     "gh" => <<~SH,
       #!/bin/sh
-      # Stands in for the GitHub CLI. It is signed in, and it records each release and its notes.
+      # Stands in for the GitHub CLI. It is signed in, it answers the status lookup with the lines the
+      # test names, and it records each release and its notes.
+      leak-check "GEM_HOST_API_KEY|GEM_HOST_OTP_CODE|GITHUB_TOKEN"
+      [ "${EXPECTED_GH_TOKEN-}" = "${GH_TOKEN-}" ] || echo "gh token" >>"$FAKE_LOGS/leaks"
+      if [ "$1" = "api" ]; then
+        printf '%s\\n' "$*" >>"$FAKE_LOGS/gh-api"
+        [ -z "$FAKE_API_FAILS" ] || exit 1
+        printf '%s\\n' "$FAKE_STATUSES"
+        exit
+      fi
       if [ "$1" = "release" ]; then
         line=""
         previous=""
@@ -145,11 +178,20 @@ class ReleaseLocalScriptTest < Minitest::Test
     "link-opener" => <<~SH,
       #!/bin/sh
       # Stands in for the browser. RELEASE_LINK_OPENER names it in every test.
+      leak-check "GEM_HOST_API_KEY|GEM_HOST_OTP_CODE|GH_TOKEN|GITHUB_TOKEN"
       printf '%s\\n' "$*" >>"$FAKE_LOGS/open"
+    SH
+    "leak-check" => <<~SH,
+      #!/bin/sh
+      # Logs the name of each secret variable that the calling command sees. $1 adds names to the list.
+      names="api_key|otp_code|status_token|$1"
+      env | grep -oE "^($names)=" >>"$FAKE_LOGS/leaks"
+      exit 0
     SH
     "security" => <<~SH
       #!/bin/sh
       # Stands in for the macOS Keychain. It holds 1 item, under the service "example-service".
+      leak-check "GEM_HOST_API_KEY|GEM_HOST_OTP_CODE|GH_TOKEN|GITHUB_TOKEN"
       printf '%s\\n' "$*" >>"$FAKE_LOGS/security"
       [ "$*" = "find-generic-password -s example-service -w" ] || exit 44
       echo "not-a-real-api-key"
@@ -225,7 +267,7 @@ class ReleaseLocalScriptTest < Minitest::Test
 
   def environment(variables = {}, registry_status: "404")
     inherited = ScriptSupport.environment
-    inherited.merge(variables).merge(
+    inherited.merge("FAKE_STATUSES" => "burak-bayir success").merge(variables).merge(
       "PATH" => [File.join(@root, "bin"), inherited.fetch("PATH")].join(File::PATH_SEPARATOR),
       "HOME" => File.join(@root, "home"),
       "GIT_AUTHOR_NAME" => "Fixture",
@@ -258,8 +300,16 @@ class ReleaseLocalScriptTest < Minitest::Test
     ].each { |arguments| run_command("git", *arguments, env: environment, chdir: @project) }
   end
 
-  def release(*arguments, variables: {}, registry_status: "404")
-    run_command(@script, *arguments, env: environment(variables, registry_status: registry_status))
+  def release(*arguments, variables: {}, registry_status: "404", launch: [])
+    environment = environment(variables, registry_status: registry_status)
+    run_command(*launch, @script, *arguments, env: environment)
+  end
+
+  def assert_no_secret_shown(result)
+    assert_equal(0, result.status, result.output)
+    assert_equal([[], ["v9.9.9"]], [log("leaks") - ["GEM_HOST_OTP_CODE="], origin_tags])
+    refute_includes(result.output, "not-a-real-api-key")
+    refute_includes(result.output, "not-a-real-github-token")
   end
 
   def release_in_terminal(variables, code)
@@ -305,6 +355,12 @@ class ReleaseLocalScriptTest < Minitest::Test
 
   def published = [@host.requests, origin_tags, log("gh")]
 
+  def commit = origin_git("rev-parse", "main")
+
+  def status_lookup
+    "api repos/Xquik-dev/x-twitter-scraper-ruby/commits/#{commit}/statuses --paginate --jq #{STATUS_FILTER}"
+  end
+
   [["unset", {}], ["empty", {"RUBYGEMS_KEYCHAIN_SERVICE" => ""}]].each do |state, variables|
     define_method(:"test_stops_at_once_when_the_keychain_variable_is_#{state}") do
       result = release(variables: variables.merge("GEM_HOST_OTP_CODE" => "123456"))
@@ -324,8 +380,7 @@ class ReleaseLocalScriptTest < Minitest::Test
       result.stdout,
       "RubyGems.org does not have x-twitter-scraper 9.9.9 yet. A release uploads it.\n"
     )
-    assert_equal(["ran"], log("check-local"))
-    assert_equal([[], []], [log("security"), log("gem")])
+    assert_equal([[], [], []], [log("check-local"), log("security"), log("gem")])
     assert_equal([[], [], []], published)
   end
 
@@ -339,12 +394,48 @@ class ReleaseLocalScriptTest < Minitest::Test
     end
   end
 
+  {
+    "has_no_status" => ["", NO_STATUS],
+    "passed_only_for_another_account" => ["someone-else success", NO_STATUS],
+    "failed_after_a_pass" => ["burak-bayir failure\nburak-bayir success", NEWEST.sub("STATE", "failure")],
+    "still_runs" => ["burak-bayir pending\nburak-bayir success", NEWEST.sub("STATE", "pending")]
+  }.each do |state, (statuses, message)|
+    define_method(:"test_stops_before_the_build_when_the_commit_#{state}") do
+      variables = KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456", "FAKE_STATUSES" => statuses)
+      result = release(variables: variables)
+
+      assert_equal([1, message.sub("COMMIT", commit)], [result.status, result.stderr])
+      assert_equal([[], [], []], [log("check-local"), log("security"), log("gem")])
+      assert_equal([[], [], []], published)
+    end
+  end
+
+  def test_a_dry_run_also_needs_the_recorded_pass
+    result = release("--dry-run", variables: {"FAKE_STATUSES" => ""})
+
+    assert_equal([1, NO_STATUS.sub("COMMIT", commit)], [result.status, result.stderr])
+  end
+
+  def test_a_failure_from_another_account_does_not_hide_the_pass
+    result = release("--dry-run", variables: {"FAKE_STATUSES" => "someone-else failure\nburak-bayir success"})
+
+    assert_equal(0, result.status, result.output)
+  end
+
+  def test_stops_when_github_does_not_return_the_statuses
+    result = release("--dry-run", variables: {"FAKE_API_FAILS" => "1"})
+
+    message = "GitHub did not return the statuses of #{commit}. Run gh auth status, then retry.\n"
+
+    assert_equal([1, message], [result.status, result.stderr])
+  end
+
   def test_pushes_with_the_code_from_the_environment_then_tags_and_releases
     result = release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456"))
 
     assert_equal(0, result.status, result.output)
     assert_equal(["https://rubygems.org/api/v2/rubygems/x-twitter-scraper/versions/9.9.9.json"], log("curl"))
-    assert_equal(["ran"], log("check-local"))
+    assert_equal([[], [status_lookup]], [log("check-local"), log("gh-api")])
     assert_equal(["find-generic-password -s example-service -w"], log("security"))
     assert_equal(["push pkg/x-twitter-scraper-9.9.9.gem --host https://rubygems.org"], log("gem"))
     assert_equal([["#{PUSH} code=123456"], ["v9.9.9"], [RELEASE]], published)
@@ -397,6 +488,51 @@ class ReleaseLocalScriptTest < Minitest::Test
     )
     refute_includes(output, "not-a-real-api-key")
     assert_empty(log("open-from-path"))
+  end
+
+  ROUTES.each do |route, setting|
+    LAUNCHES.each do |label, launch|
+      define_method(:"test_#{route}_shows_no_secret_#{label}") do
+        variables = KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456").merge(setting)
+
+        assert_no_secret_shown(release(variables: variables, launch: launch))
+      end
+    end
+  end
+
+  def test_a_startup_file_shows_no_secret
+    startup = File.join(@root, "startup")
+    File.write(startup, "set -a\n")
+    variables = KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456", "BASH_ENV" => startup)
+
+    assert_no_secret_shown(release(variables: variables, launch: %w[bash]))
+  end
+
+  def test_an_inherited_github_token_reaches_only_gh
+    tokens = {
+      "GH_TOKEN" => "not-a-real-github-token",
+      "GITHUB_TOKEN" => "not-a-real-github-token",
+      "EXPECTED_GH_TOKEN" => "not-a-real-github-token",
+      "status_token" => "exported-fixture"
+    }
+
+    assert_no_secret_shown(release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456").merge(tokens)))
+  end
+
+  def test_the_one_time_code_reaches_only_gem_push
+    result = release(variables: KEYCHAIN.merge("GEM_HOST_OTP_CODE" => "123456"))
+
+    assert_equal(0, result.status, result.output)
+    assert_equal([], log("leaks"))
+  end
+
+  def test_the_link_opener_sees_no_secret
+    @host.security_device = true
+
+    status, output = release_in_terminal_without_typing(KEYCHAIN.merge("SHELLOPTS" => "allexport"))
+
+    assert_equal(0, status, output)
+    assert_equal([1, []], [log("open").size, log("leaks")])
   end
 
   def test_no_test_can_reach_the_real_open

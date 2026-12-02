@@ -1,16 +1,38 @@
-#!/usr/bin/env bash
+#!/usr/bin/env -S bash -p
 
 # SPDX-FileCopyrightText: 2026 Xquik contributors
 #
 # SPDX-License-Identifier: Apache-2.0
 
+# Privileged mode ignores the caller's exported functions, SHELLOPTS and BASH_ENV, any of which could read, print or
+# export a secret. Until it is on, only keywords and a command with a slash run, since no function can replace those.
+# https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+if [[ $- != *p* ]]; then
+  /usr/bin/env bash -p "$0" "$@"
+else
+set +xa
 set -euo pipefail
 
 cd -- "$(dirname -- "$0")/.."
 
+unset api_key otp_code status_token
+otp_code=${GEM_HOST_OTP_CODE:-}
+status_token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
+unset GEM_HOST_API_KEY GEM_HOST_OTP_CODE GH_TOKEN GITHUB_TOKEN
+
+github() {
+  if [[ -n "$status_token" ]]; then
+    GH_TOKEN=$status_token gh "$@"
+  else
+    gh "$@"
+  fi
+}
+
 readonly gem_name="x-twitter-scraper"
 readonly gemspec_file="x_twitter_scraper.gemspec"
 readonly registry="https://rubygems.org"
+readonly repository="Xquik-dev/x-twitter-scraper-ruby"
+readonly check_runner="burak-bayir"
 
 export BUNDLE_FROZEN=true
 
@@ -34,13 +56,42 @@ stop() {
   exit 1
 }
 
+# The newest status that the check runner posted on the exact commit decides.
+# An older pass and another account's status never count.
+require_passed_check() {
+  local commit="$1" statuses login state
+  statuses="$(
+    github api "repos/${repository}/commits/${commit}/statuses" --paginate \
+      --jq '.[] | select(.context == "xquik-local-checks") | "\(.creator.login) \(.state)"'
+  )" || stop "GitHub did not return the statuses of ${commit}. Run gh auth status, then retry."
+  while read -r login state; do
+    [[ "$login" == "$check_runner" ]] || continue
+    [[ "$state" == "success" ]] ||
+      stop "The newest xquik-local-checks status of ${commit} is ${state}. Release after its checks pass."
+    return 0
+  done <<<"$statuses"
+  stop "${commit} has no xquik-local-checks status from ${check_runner}. Release after its checks pass."
+}
+
+script_takes_a_command=false
+if script -q /dev/null true >/dev/null 2>&1 </dev/null; then
+  script_takes_a_command=true
+fi
+
 on_terminal() {
-  if script -q /dev/null true >/dev/null 2>&1 </dev/null; then
+  if [[ "$script_takes_a_command" == true ]]; then
     script -q /dev/null "$@"
   else
     script -qec "$(printf '%q ' "$@")" /dev/null
   fi
 }
+
+# Only this push sees the API key and the one-time code.
+push_gem() (
+  export GEM_HOST_API_KEY=$api_key
+  [[ -z "$otp_code" ]] || export GEM_HOST_OTP_CODE=$otp_code
+  on_terminal gem push "$gem_file" --host "$registry"
+)
 
 open_security_device_link() {
   ruby -e '
@@ -129,7 +180,7 @@ if ! grep -q '[^[:space:]]' "$notes_file"; then
 fi
 
 step "Checking GitHub CLI access"
-gh auth status >/dev/null 2>&1 || stop "The GitHub CLI is not signed in. Run gh auth login first."
+github auth status >/dev/null 2>&1 || stop "The GitHub CLI is not signed in. Run gh auth login first."
 
 step "Checking whether RubyGems.org already has ${gem_name} ${version}"
 registry_status="$(
@@ -152,12 +203,12 @@ case "$registry_status" in
     ;;
 esac
 
-if [[ "$dry_run" == false && "$upload" == true && -z "${GEM_HOST_OTP_CODE:-}" && ! -t 0 ]]; then
+if [[ "$dry_run" == false && "$upload" == true && -z "$otp_code" && ! -t 0 ]]; then
   stop "GEM_HOST_OTP_CODE is unset or empty, and this run has no terminal. Run bin/release-local in a terminal and type the code when RubyGems asks, or set GEM_HOST_OTP_CODE to a current one-time code."
 fi
 
-step "Running bin/check-local"
-bin/check-local || stop "A local check failed. Fix it, then retry."
+step "Checking that the checks passed on this commit"
+require_passed_check "$(git rev-parse HEAD)"
 
 step "Auditing gems for known vulnerabilities"
 bundle exec ruby scripts/audit.rb ||
@@ -207,10 +258,10 @@ if [[ "$upload" == true ]]; then
   fi
 
   step "Uploading ${gem_file} to RubyGems.org"
-  if [[ -z "${GEM_HOST_OTP_CODE:-}" ]]; then
+  if [[ -z "$otp_code" ]]; then
     echo "If RubyGems asks for a one-time code, type it at the Code prompt."
   fi
-  if ! GEM_HOST_API_KEY="$api_key" on_terminal gem push "$gem_file" --host "$registry" | open_security_device_link; then
+  if ! push_gem | open_security_device_link; then
     unset api_key
     stop "gem push failed. Read the RubyGems output above. If it refused the one-time code, run bin/release-local again with a current code."
   fi
@@ -227,7 +278,8 @@ git push origin "refs/tags/${tag}" ||
   stop "The tag push failed. Run git push origin ${tag}, then create the GitHub release."
 
 step "Creating the GitHub release ${tag}"
-gh release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag ||
+github release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag ||
   stop "The GitHub release failed. Run gh release create ${tag} with the CHANGELOG.md notes."
 
 echo "Released ${gem_name} ${version}."
+fi

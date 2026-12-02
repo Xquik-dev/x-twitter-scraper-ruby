@@ -26,7 +26,7 @@ The SDK requires Ruby 3.2.0 or later.
 Add the gem to your `Gemfile`.
 
 ```ruby
-gem "x-twitter-scraper", "~> 0.13.0"
+gem "x-twitter-scraper", "~> 0.12.0"
 ```
 
 Or add it from a terminal.
@@ -134,7 +134,7 @@ x_twitter_scraper.account.retrieve(request_options: {max_retries: 5})
 
 ### Timeouts
 
-Requests time out after 80 seconds. Set `timeout` to change or disable this limit.
+Requests time out after 60 seconds. Set `timeout` to change or disable this limit.
 
 ```ruby
 # Change the client default.
