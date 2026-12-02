@@ -9,7 +9,8 @@ module XTwitterScraper
         {
           folders: ::Array[XTwitterScraper::Models::X::BookmarkRetrieveFoldersResponse::Folder],
           has_next_page: bool,
-          next_cursor: String
+          next_cursor: String,
+          next_step: String
         }
 
       class BookmarkRetrieveFoldersResponse < XTwitterScraper::Internal::Type::BaseModel
@@ -19,16 +20,22 @@ module XTwitterScraper
 
         attr_accessor next_cursor: String
 
+        attr_reader next_step: String?
+
+        def next_step=: (String) -> String
+
         def initialize: (
           folders: ::Array[XTwitterScraper::Models::X::BookmarkRetrieveFoldersResponse::Folder],
           has_next_page: bool,
-          next_cursor: String
+          next_cursor: String,
+          ?next_step: String
         ) -> void
 
         def to_hash: -> {
           folders: ::Array[XTwitterScraper::Models::X::BookmarkRetrieveFoldersResponse::Folder],
           has_next_page: bool,
-          next_cursor: String
+          next_cursor: String,
+          next_step: String
         }
 
         type folder =

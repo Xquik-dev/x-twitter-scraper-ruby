@@ -15,7 +15,8 @@ module XTwitterScraper
         searched_query: String,
         window_complete: bool,
         hidden_timeline: bool,
-        end_reason: XTwitterScraper::Models::coverage_end_reason
+        end_reason: XTwitterScraper::Models::coverage_end_reason,
+        next_step: String
       }
 
     class PaginatedTweets < XTwitterScraper::Internal::Type::BaseModel
@@ -57,6 +58,10 @@ module XTwitterScraper
         XTwitterScraper::Models::coverage_end_reason
       ) -> XTwitterScraper::Models::coverage_end_reason
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         has_next_page: bool,
         next_cursor: String,
@@ -67,7 +72,8 @@ module XTwitterScraper
         ?searched_query: String,
         ?window_complete: bool,
         ?hidden_timeline: bool,
-        ?end_reason: XTwitterScraper::Models::coverage_end_reason
+        ?end_reason: XTwitterScraper::Models::coverage_end_reason,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
@@ -80,7 +86,8 @@ module XTwitterScraper
         searched_query: String,
         window_complete: bool,
         hidden_timeline: bool,
-        end_reason: XTwitterScraper::Models::coverage_end_reason
+        end_reason: XTwitterScraper::Models::coverage_end_reason,
+        next_step: String
       }
 
       type search_context = ::Hash[Symbol, top]

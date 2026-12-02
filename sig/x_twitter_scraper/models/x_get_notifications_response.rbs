@@ -8,7 +8,8 @@ module XTwitterScraper
       {
         has_next_page: bool,
         next_cursor: String,
-        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification]
+        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification],
+        next_step: String
       }
 
     class XGetNotificationsResponse < XTwitterScraper::Internal::Type::BaseModel
@@ -18,16 +19,22 @@ module XTwitterScraper
 
       attr_accessor notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification]
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         has_next_page: bool,
         next_cursor: String,
-        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification]
+        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification],
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
         has_next_page: bool,
         next_cursor: String,
-        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification]
+        notifications: ::Array[XTwitterScraper::Models::XGetNotificationsResponse::Notification],
+        next_step: String
       }
 
       type notification =

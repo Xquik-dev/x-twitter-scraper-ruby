@@ -5,7 +5,7 @@
 module XTwitterScraper
   module Models
     type paginated_user_ids =
-      { ids: ::Array[String], has_next_page: bool, next_cursor: String }
+      { ids: ::Array[String], has_next_page: bool, next_cursor: String, next_step: String }
 
     class PaginatedUserIds < XTwitterScraper::Internal::Type::BaseModel
       attr_accessor ids: ::Array[String]
@@ -14,16 +14,22 @@ module XTwitterScraper
 
       attr_accessor next_cursor: String
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         ids: ::Array[String],
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
         ids: ::Array[String],
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        next_step: String
       }
     end
   end

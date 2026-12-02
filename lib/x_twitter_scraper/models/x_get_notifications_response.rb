@@ -24,10 +24,19 @@ module XTwitterScraper
       required :notifications,
                -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::XGetNotificationsResponse::Notification] }
 
-      # @!method initialize(has_next_page:, next_cursor:, notifications:)
+      # @!attribute next_step
+      #   What to do next. Only a page with more pages has it, and a final page leaves it
+      #   out.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(has_next_page:, next_cursor:, notifications:, next_step: nil)
       #   @param has_next_page [Boolean]
       #   @param next_cursor [String]
       #   @param notifications [Array<XTwitterScraper::Models::XGetNotificationsResponse::Notification>]
+      #
+      #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
       class Notification < XTwitterScraper::Internal::Type::BaseModel
         # @!attribute id

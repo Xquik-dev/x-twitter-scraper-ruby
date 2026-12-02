@@ -16,7 +16,8 @@ module XTwitterScraper
         hidden_timeline: bool,
         searched_query: String,
         search_context: XTwitterScraper::Models::SportsGamePosts::SearchContext,
-        query: String?
+        query: String?,
+        next_step: String
       }
 
     class SportsGamePosts < XTwitterScraper::Internal::Type::BaseModel
@@ -60,6 +61,10 @@ module XTwitterScraper
 
       attr_accessor query: String?
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         tweets: ::Array[XTwitterScraper::Models::SearchTweet],
         has_next_page: bool,
@@ -71,7 +76,8 @@ module XTwitterScraper
         ?window_complete: bool,
         ?hidden_timeline: bool,
         ?searched_query: String,
-        ?search_context: XTwitterScraper::Models::SportsGamePosts::SearchContext
+        ?search_context: XTwitterScraper::Models::SportsGamePosts::SearchContext,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
@@ -85,7 +91,8 @@ module XTwitterScraper
         hidden_timeline: bool,
         searched_query: String,
         search_context: XTwitterScraper::Models::SportsGamePosts::SearchContext,
-        query: String?
+        query: String?,
+        next_step: String
       }
 
       type search_context =

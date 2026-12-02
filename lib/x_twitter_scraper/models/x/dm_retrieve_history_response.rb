@@ -25,10 +25,19 @@ module XTwitterScraper
         #   @return [String]
         required :next_cursor, String
 
-        # @!method initialize(has_next_page:, messages:, next_cursor:)
+        # @!attribute next_step
+        #   What to do next. Only a page with more pages has it, and a final page leaves it
+        #   out.
+        #
+        #   @return [String, nil]
+        optional :next_step, String
+
+        # @!method initialize(has_next_page:, messages:, next_cursor:, next_step: nil)
         #   @param has_next_page [Boolean]
         #   @param messages [Array<XTwitterScraper::Models::X::DmRetrieveHistoryResponse::Message>]
         #   @param next_cursor [String]
+        #
+        #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
         class Message < XTwitterScraper::Internal::Type::BaseModel
           # @!attribute id

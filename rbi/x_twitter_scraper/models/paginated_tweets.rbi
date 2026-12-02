@@ -92,6 +92,14 @@ module XTwitterScraper
       end
       attr_writer :end_reason
 
+      # What to do next. Only a page with more pages has it, and a final page leaves it
+      # out.
+      sig { returns(T.nilable(String)) }
+      attr_reader :next_step
+
+      sig { params(next_step: String).void }
+      attr_writer :next_step
+
       # No-mode search, user Tweet, user reply, and direct reply reads use automatic
       # coverage. Shape, filters, aliases, and billing stay compatible. Unprefixed
       # cursors remain legacy. Follow next_cursor while has_next_page is true. An empty
@@ -108,7 +116,8 @@ module XTwitterScraper
           searched_query: String,
           window_complete: T::Boolean,
           hidden_timeline: T::Boolean,
-          end_reason: XTwitterScraper::Models::CoverageEndReason::OrSymbol
+          end_reason: XTwitterScraper::Models::CoverageEndReason::OrSymbol,
+          next_step: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -134,7 +143,10 @@ module XTwitterScraper
         # Present on a last page that X cut short. `stalled` means X returned no new
         # results 2 times in a row, 30 s apart. The list may hold more. Read it again
         # later without cursor.
-        end_reason: nil
+        end_reason: nil,
+        # What to do next. Only a page with more pages has it, and a final page leaves it
+        # out.
+        next_step: nil
       )
       end
 
@@ -150,7 +162,8 @@ module XTwitterScraper
             searched_query: String,
             window_complete: T::Boolean,
             hidden_timeline: T::Boolean,
-            end_reason: XTwitterScraper::Models::CoverageEndReason::TaggedSymbol
+            end_reason: XTwitterScraper::Models::CoverageEndReason::TaggedSymbol,
+            next_step: String
           }
         )
       end

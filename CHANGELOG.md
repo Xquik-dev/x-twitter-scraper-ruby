@@ -3,6 +3,8 @@
 ## Unreleased
 
 - A profile adds `work_experience`, the public work history X shows on it. Each entry carries its `title`, `company_name`, `employment_type`, `location`, `description`, start and end month and year, the `company_image` and the linked `company_user` account. A current role has no end month or year. A Community's `creator` carries it too.
+- Every page read's response reads `next_step`, which says how to get the next page. A last page leaves it out, so it reads `nil`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
+- `Error` reads `next_step`, which says what to do next, and `Error::Error::LegacyErrorCode` and `Error::Error::StructuredError::Code` list `:invalid_language`, `:invalid_league`, `:invalid_game_id`, `:unsupported_league` and `:game_not_found`.
 
 ## 0.13.0 (2026-11-24)
 

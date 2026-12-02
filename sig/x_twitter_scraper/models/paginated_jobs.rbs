@@ -8,7 +8,8 @@ module XTwitterScraper
       {
         jobs: ::Array[XTwitterScraper::Models::Job],
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        next_step: String
       }
 
     class PaginatedJobs < XTwitterScraper::Internal::Type::BaseModel
@@ -18,16 +19,22 @@ module XTwitterScraper
 
       attr_accessor next_cursor: String
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         jobs: ::Array[XTwitterScraper::Models::Job],
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
         jobs: ::Array[XTwitterScraper::Models::Job],
         has_next_page: bool,
-        next_cursor: String
+        next_cursor: String,
+        next_step: String
       }
     end
   end

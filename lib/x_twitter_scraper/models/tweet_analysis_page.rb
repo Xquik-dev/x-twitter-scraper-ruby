@@ -61,7 +61,14 @@ module XTwitterScraper
       #   @return [XTwitterScraper::Models::ImageFilterSummary, nil]
       optional :image_filter, -> { XTwitterScraper::ImageFilterSummary }, api_name: :imageFilter
 
-      # @!method initialize(results:, unanalyzed:, unprocessed_ids:, analysis_summary:, has_next_page:, next_cursor:, topic_filter: nil, image_filter: nil)
+      # @!attribute next_step
+      #   What to do next. Only a page with more pages has it, and a final page leaves it
+      #   out.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(results:, unanalyzed:, unprocessed_ids:, analysis_summary:, has_next_page:, next_cursor:, topic_filter: nil, image_filter: nil, next_step: nil)
       #   Analyzed posts, the posts without an analysis & the totals of the answers. Each
       #   row in results costs 2 credits.
       #
@@ -80,6 +87,8 @@ module XTwitterScraper
       #   @param topic_filter [XTwitterScraper::Models::TopicFilterSummary] What the topic filter asked & how many posts it kept. Present when you send
       #
       #   @param image_filter [XTwitterScraper::Models::ImageFilterSummary] What the image filter asked & how many posts it kept. Present when you send
+      #
+      #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
       # A choice gives its category, a score its level from 0, which can have decimals,
       # & a probability its value from 0 to 1.

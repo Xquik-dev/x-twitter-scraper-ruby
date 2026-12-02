@@ -58,7 +58,14 @@ module XTwitterScraper
       #   @return [String]
       required :next_cursor, String
 
-      # @!method initialize(from_time:, to_time:, snapshots:, count:, woeid:, has_next_page:, next_cursor:, location: nil)
+      # @!attribute next_step
+      #   What to do next. Only a page with more pages has it, and a final page leaves it
+      #   out.
+      #
+      #   @return [String, nil]
+      optional :next_step, String
+
+      # @!method initialize(from_time:, to_time:, snapshots:, count:, woeid:, has_next_page:, next_cursor:, location: nil, next_step: nil)
       #   @param from_time [Time] Start of the range as Xquik read it. A span such as 7d shows here as the time it counted back to.
       #
       #   @param to_time [Time] End of the range as Xquik read it, which the range leaves out. Without to, it is the time of the first request.
@@ -74,6 +81,8 @@ module XTwitterScraper
       #   @param next_cursor [String] Send it as cursor for the next lists. Empty on the last page.
       #
       #   @param location [XTwitterScraper::Models::TrendLocation] The place the request named by country or location. Absent when it sent a woeid or named no place.
+      #
+      #   @param next_step [String] What to do next. Only a page with more pages has it, and a final page leaves it out.
 
       class Snapshot < XTwitterScraper::Internal::Type::BaseModel
         # @!attribute captured_at

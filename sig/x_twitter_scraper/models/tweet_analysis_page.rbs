@@ -13,7 +13,8 @@ module XTwitterScraper
         has_next_page: bool,
         next_cursor: String,
         topic_filter: XTwitterScraper::TopicFilterSummary,
-        image_filter: XTwitterScraper::ImageFilterSummary
+        image_filter: XTwitterScraper::ImageFilterSummary,
+        next_step: String
       }
 
     class TweetAnalysisPage < XTwitterScraper::Internal::Type::BaseModel
@@ -41,6 +42,10 @@ module XTwitterScraper
         XTwitterScraper::ImageFilterSummary | ::Hash[Symbol, top]
       ) -> XTwitterScraper::ImageFilterSummary
 
+      attr_reader next_step: String?
+
+      def next_step=: (String) -> String
+
       def initialize: (
         results: ::Array[XTwitterScraper::TweetAnalysisPage::Result],
         unanalyzed: ::Array[XTwitterScraper::TweetAnalysisPage::Unanalyzed],
@@ -51,7 +56,8 @@ module XTwitterScraper
         next_cursor: String,
         ?topic_filter: XTwitterScraper::TopicFilterSummary
         | ::Hash[Symbol, top],
-        ?image_filter: XTwitterScraper::ImageFilterSummary | ::Hash[Symbol, top]
+        ?image_filter: XTwitterScraper::ImageFilterSummary | ::Hash[Symbol, top],
+        ?next_step: String
       ) -> void
 
       def to_hash: -> {
@@ -62,7 +68,8 @@ module XTwitterScraper
         has_next_page: bool,
         next_cursor: String,
         topic_filter: XTwitterScraper::TopicFilterSummary,
-        image_filter: XTwitterScraper::ImageFilterSummary
+        image_filter: XTwitterScraper::ImageFilterSummary,
+        next_step: String
       }
 
       type answer_value = String | Float
