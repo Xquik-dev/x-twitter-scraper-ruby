@@ -12,6 +12,7 @@ module XTwitterScraper
           country: String,
           language: String,
           cursor: String,
+          page_budget_ms: Integer,
           page_size: Integer,
           fields: String,
           omit: String
@@ -46,6 +47,10 @@ module XTwitterScraper
 
         def cursor=: (String) -> String
 
+        attr_reader page_budget_ms: Integer?
+
+        def page_budget_ms=: (Integer) -> Integer
+
         attr_reader page_size: Integer?
 
         def page_size=: (Integer) -> Integer
@@ -64,6 +69,7 @@ module XTwitterScraper
           ?country: String,
           ?language: String,
           ?cursor: String,
+          ?page_budget_ms: Integer,
           ?page_size: Integer,
           ?fields: String,
           ?omit: String,
@@ -76,6 +82,7 @@ module XTwitterScraper
           country: String,
           language: String,
           cursor: String,
+          page_budget_ms: Integer,
           page_size: Integer,
           fields: String,
           omit: String,

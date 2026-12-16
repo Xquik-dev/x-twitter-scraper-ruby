@@ -103,6 +103,7 @@ module XTwitterScraper
             object: :x_account_connection_attempt,
             retryable: bool,
             status: :failed,
+            retry_after_ms: Integer,
             reason: String
           }
 
@@ -117,6 +118,10 @@ module XTwitterScraper
 
           attr_accessor status: :failed
 
+          attr_reader retry_after_ms: Integer?
+
+          def retry_after_ms=: (Integer) -> Integer
+
           attr_reader reason: String?
 
           def reason=: (String) -> String
@@ -125,6 +130,7 @@ module XTwitterScraper
             id: String,
             error: String,
             retryable: bool,
+            ?retry_after_ms: Integer,
             ?reason: String,
             ?object: :x_account_connection_attempt,
             ?status: :failed
@@ -136,6 +142,7 @@ module XTwitterScraper
             object: :x_account_connection_attempt,
             retryable: bool,
             status: :failed,
+            retry_after_ms: Integer,
             reason: String
           }
 
@@ -151,6 +158,7 @@ module XTwitterScraper
         type requires_email_code =
           {
             id: String,
+            challenge_id: String,
             expires_at: Time,
             message: String,
             object: :x_account_connection_challenge,
@@ -160,6 +168,8 @@ module XTwitterScraper
 
         class RequiresEmailCode < XTwitterScraper::Internal::Type::BaseModel
           attr_accessor id: String
+
+          attr_accessor challenge_id: String
 
           attr_accessor expires_at: Time
 
@@ -173,6 +183,7 @@ module XTwitterScraper
 
           def initialize: (
             id: String,
+            challenge_id: String,
             expires_at: Time,
             message: String,
             username: String,
@@ -182,6 +193,7 @@ module XTwitterScraper
 
           def to_hash: -> {
             id: String,
+            challenge_id: String,
             expires_at: Time,
             message: String,
             object: :x_account_connection_challenge,

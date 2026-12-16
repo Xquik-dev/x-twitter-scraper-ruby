@@ -352,6 +352,7 @@ module XTwitterScraper
           ?country: String,
           ?language: String,
           ?cursor: String,
+          ?page_budget_ms: Integer,
           ?page_size: Integer,
           ?fields: String,
           ?omit: String,

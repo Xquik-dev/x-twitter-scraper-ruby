@@ -19,6 +19,11 @@ module XTwitterScraper
         #   @return [Time, nil]
         optional :created_at, Time, api_name: :createdAt
 
+        # @!attribute challenge_id
+        #
+        #   @return [String, nil]
+        optional :challenge_id, String, api_name: :challengeId
+
         # @!attribute expires_at
         #
         #   @return [Time, nil]
@@ -60,12 +65,13 @@ module XTwitterScraper
         #   @return [String, nil]
         optional :x_username, String, api_name: :xUsername
 
-        # @!method initialize(id:, created_at: nil, expires_at: nil, health: nil, status:, message: nil, object: :x_account_connection_challenge, username: nil, x_user_id: nil, x_username: nil)
+        # @!method initialize(id:, created_at: nil, challenge_id: nil, expires_at: nil, health: nil, status:, message: nil, object: :x_account_connection_challenge, username: nil, x_user_id: nil, x_username: nil)
         #   Sanitized X account summary returned by connect and reauth.
         #
         #   @param id [String]
         #   @param status [Symbol, XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::Status]
         #   @param created_at [Time]
+        #   @param challenge_id [String]
         #   @param expires_at [Time]
         #   @param health [Symbol, XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::Health]
         #   @param message [String]

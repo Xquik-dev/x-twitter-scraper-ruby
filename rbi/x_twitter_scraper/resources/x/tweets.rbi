@@ -1176,6 +1176,7 @@ module XTwitterScraper
             country: String,
             language: String,
             cursor: String,
+            page_budget_ms: Integer,
             page_size: Integer,
             fields: String,
             omit: String,
@@ -1201,6 +1202,7 @@ module XTwitterScraper
           # Items per page (1-100, default 20). Source, filters or credits can return fewer.
           # Follow next_cursor for more pages. Its aliases are limit, count, max_results,
           # maxItems, max_items & per_page.
+          page_budget_ms: nil,
           page_size: nil,
           # Fields to keep in each row, comma-separated. Use dots for nested fields, such as
           # author.username. A list keeps the field in each item. Case & underscores do not

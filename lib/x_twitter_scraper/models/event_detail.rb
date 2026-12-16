@@ -55,6 +55,26 @@ module XTwitterScraper
       #   @return [String, nil]
       optional :monitor_name, String, api_name: :monitorName
 
+      # @!attribute author_id
+      #
+      #   @return [String, nil]
+      optional :author_id, String, api_name: :authorId
+
+      # @!attribute author_username
+      #
+      #   @return [String, nil]
+      optional :author_username, String, api_name: :authorUsername
+
+      # @!attribute post_id
+      #
+      #   @return [String, nil]
+      optional :post_id, String, api_name: :postId
+
+      # @!attribute post_url
+      #
+      #   @return [String, nil]
+      optional :post_url, String, api_name: :postUrl
+
       # @!attribute query
       #   Keyword query for this detailed monitor event.
       #
@@ -79,7 +99,7 @@ module XTwitterScraper
       #   @return [String, nil]
       optional :x_user_id, String, api_name: :xUserId
 
-      # @!method initialize(id:, data:, monitor_id:, monitor_type:, occurred_at:, type:, keyword_monitor_id: nil, monitor_name: nil, query: nil, username: nil, x_event_id: nil, x_user_id: nil)
+      # @!method initialize(id:, data:, monitor_id:, monitor_type:, occurred_at:, type:, keyword_monitor_id: nil, monitor_name: nil, author_id: nil, author_username: nil, post_id: nil, post_url: nil, query: nil, username: nil, x_event_id: nil, x_user_id: nil)
       #   Full monitor event including payload data and optional X event ID.
       #
       #   @param id [String]
@@ -98,6 +118,10 @@ module XTwitterScraper
       #
       #   @param monitor_name [String] Your monitor label when Xquik created this event, present when set. A rename lea
       #
+      #   @param author_id [String]
+      #   @param author_username [String]
+      #   @param post_id [String]
+      #   @param post_url [String]
       #   @param query [String] Keyword query for this detailed monitor event.
       #
       #   @param username [String] Account username for this detailed monitor event.

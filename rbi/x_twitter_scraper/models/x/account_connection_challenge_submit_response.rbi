@@ -25,6 +25,12 @@ module XTwitterScraper
         sig { params(created_at: Time).void }
         attr_writer :created_at
 
+        sig { returns(T.nilable(String)) }
+        attr_reader :challenge_id
+
+        sig { params(challenge_id: String).void }
+        attr_writer :challenge_id
+
         sig { returns(T.nilable(Time)) }
         attr_reader :expires_at
 
@@ -92,6 +98,7 @@ module XTwitterScraper
             status:
               XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::Status::OrSymbol,
             created_at: Time,
+            challenge_id: String,
             expires_at: Time,
             health:
               XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::Health::OrSymbol,
@@ -106,6 +113,7 @@ module XTwitterScraper
           id:,
           status:,
           created_at: nil,
+          challenge_id: nil,
           expires_at: nil,
           health: nil,
           message: nil,
@@ -121,6 +129,7 @@ module XTwitterScraper
             {
               id: String,
               created_at: Time,
+              challenge_id: String,
               expires_at: Time,
               health:
                 XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::Health::TaggedSymbol,

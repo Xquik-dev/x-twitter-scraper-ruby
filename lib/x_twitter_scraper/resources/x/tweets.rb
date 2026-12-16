@@ -1041,7 +1041,7 @@ module XTwitterScraper
         # tweets, and the list ends at 100. Each tweet costs 1 credit. Top tweet lists
         # come back reliably.
         #
-        # @overload list_top(metric: nil, window: nil, country: nil, language: nil, cursor: nil, page_size: nil, fields: nil, omit: nil, request_options: {})
+        # @overload list_top(metric: nil, window: nil, country: nil, language: nil, cursor: nil, page_budget_ms: nil, page_size: nil, fields: nil, omit: nil, request_options: {})
         #
         # @param metric [Symbol, XTwitterScraper::Models::X::TweetListTopParams::Metric] What to rank tweets by. Defaults to likes. Singular names work too, such as like.
         #
@@ -1052,6 +1052,8 @@ module XTwitterScraper
         # @param language [String] Only tweets in 1 language, as a 2-letter code, such as en. Send country or language, not both.
         #
         # @param cursor [String] Pagination cursor for collection results. Also read as next_cursor, next_token, pagination_token or continuation_token.
+        #
+        # @param page_budget_ms [Integer] Time in milliseconds for the API to return this page.
         #
         # @param page_size [Integer] Items per page (1-100, default 20). Source, filters or credits can return fewer. Follow next_cursor for more pages. Its aliases are limit, count, max_results, maxItems, max_items & per_page.
         #
@@ -1066,10 +1068,12 @@ module XTwitterScraper
         # @see XTwitterScraper::Models::X::TweetListTopParams
         def list_top(params = {})
           parsed, options = XTwitterScraper::Models::X::TweetListTopParams.dump_request(params)
-          query = XTwitterScraper::Internal::Util.encode_query_params(parsed)
+          header_params = {page_budget_ms: "x-xquik-page-budget-ms"}
+          query = XTwitterScraper::Internal::Util.encode_query_params(parsed.except(*header_params.keys))
           @client.request(
             method: :get,
             path: "x/tweets/top",
+            headers: parsed.slice(*header_params.keys).transform_keys(header_params),
             query: query,
             model: XTwitterScraper::Models::PaginatedTweets,
             options: options

@@ -35,6 +35,16 @@ class XTwitterScraper::Test::DraftIgnoredFieldsWireTest < Minitest::Test
     )
   end
 
+  def test_list_reads_the_last_edit_time
+    edited = DRAFT.merge(updatedAt: "2026-11-12T10:00:00Z")
+    stub_request(:get, "http://localhost/drafts").to_return_json(body: {drafts: [edited], hasMore: false})
+
+    draft = client.drafts.list.drafts.fetch(0)
+
+    assert_instance_of(XTwitterScraper::DraftDetail, draft)
+    assert_equal(Time.utc(2026, 11, 12, 10), draft.updated_at)
+  end
+
   def test_create_reads_the_fields_the_route_ignored
     stub_request(:post, "http://localhost/drafts")
       .to_return_json(body: DRAFT.merge(ignoredFields: ["plan"]))

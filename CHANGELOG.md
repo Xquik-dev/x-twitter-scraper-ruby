@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Set `page_budget_ms` on `client.x.tweets.list_top` to limit the time for one page.
+- Email challenges now require `challenge_id`. Failed connection attempts can include `retry_after_ms`.
+- Draft lists now return `DraftDetail` with `updated_at`. Post events include post and author details.
+- Use `KeywordEventType.values` for the 10 events a keyword monitor supports.
+- Errors can name missing parameters, required permissions, invalid fields and skipped posts. Structured errors can include `reason` and `next_step`.
+
 - A profile adds `work_experience`, the public work history X shows on it. Each entry carries its `title`, `company_name`, `employment_type`, `location`, `description`, start and end month and year, the `company_image` and the linked `company_user` account. A current role has no end month or year. A Community's `creator` carries it too.
 - Every page read's response reads `next_step`, which says how to get the next page. A last page leaves it out, so it reads `nil`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
 - `Error` reads `next_step`, which says what to do next, and `Error::Error::LegacyErrorCode` and `Error::Error::StructuredError::Code` list `:invalid_language`, `:invalid_league`, `:invalid_game_id`, `:unsupported_league` and `:game_not_found`.

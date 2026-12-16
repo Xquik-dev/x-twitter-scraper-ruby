@@ -7,7 +7,7 @@ module XTwitterScraper
     module Monitors
       type keyword_create_params =
         {
-          event_types: ::Array[XTwitterScraper::Models::event_type],
+          event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           query: String,
           name: String
         }
@@ -17,7 +17,7 @@ module XTwitterScraper
         extend XTwitterScraper::Internal::Type::RequestParameters::Converter
         include XTwitterScraper::Internal::Type::RequestParameters
 
-        attr_accessor event_types: ::Array[XTwitterScraper::Models::event_type]
+        attr_accessor event_types: ::Array[XTwitterScraper::Models::keyword_event_type]
 
         attr_accessor query: String
 
@@ -26,14 +26,14 @@ module XTwitterScraper
         def name=: (String) -> String
 
         def initialize: (
-          event_types: ::Array[XTwitterScraper::Models::event_type],
+          event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           query: String,
           ?name: String,
           ?request_options: XTwitterScraper::request_opts
         ) -> void
 
         def to_hash: -> {
-          event_types: ::Array[XTwitterScraper::Models::event_type],
+          event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           query: String,
           name: String,
           request_options: XTwitterScraper::RequestOptions

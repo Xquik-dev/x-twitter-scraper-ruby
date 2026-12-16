@@ -15,7 +15,7 @@ module XTwitterScraper
         #
         # @overload create(event_types:, query:, name: nil, request_options: {})
         #
-        # @param event_types [Array<Symbol, XTwitterScraper::Models::EventType>] Array of event types to subscribe to.
+        # @param event_types [Array<Symbol, XTwitterScraper::Models::KeywordEventType>] Array of event types to subscribe to.
         #
         # @param query [String] X search query to monitor. Whitespace is normalized.
         #
@@ -63,7 +63,7 @@ module XTwitterScraper
         #
         # @param id [String] Resource ID returned by the matching create or list endpoint.
         #
-        # @param event_types [Array<Symbol, XTwitterScraper::Models::EventType>] Array of event types to subscribe to.
+        # @param event_types [Array<Symbol, XTwitterScraper::Models::KeywordEventType>] Array of event types to subscribe to.
         #
         # @param is_active [Boolean]
         #

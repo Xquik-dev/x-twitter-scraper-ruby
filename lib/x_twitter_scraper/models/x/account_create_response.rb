@@ -116,6 +116,11 @@ module XTwitterScraper
           #   @return [String]
           required :id, String
 
+          # @!attribute challenge_id
+          #
+          #   @return [String]
+          required :challenge_id, String, api_name: :challengeId
+
           # @!attribute expires_at
           #
           #   @return [Time]
@@ -141,11 +146,12 @@ module XTwitterScraper
           #   @return [String]
           required :username, String
 
-          # @!method initialize(id:, expires_at:, message:, username:, object: :x_account_connection_challenge, status: :requires_email_code)
+          # @!method initialize(id:, challenge_id:, expires_at:, message:, username:, object: :x_account_connection_challenge, status: :requires_email_code)
           #   Resumable account connection challenge. Submit the email code to finish the same
           #   connection attempt.
           #
           #   @param id [String]
+          #   @param challenge_id [String]
           #   @param expires_at [Time]
           #   @param message [String]
           #   @param username [String]
