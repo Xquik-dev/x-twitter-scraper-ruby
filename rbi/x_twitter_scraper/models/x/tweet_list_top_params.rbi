@@ -81,15 +81,15 @@ module XTwitterScraper
         sig { params(cursor: String).void }
         attr_writer :cursor
 
-        # Items per page (1-100, default 20). Source, filters or credits can return fewer.
-        # Follow next_cursor for more pages. Its aliases are limit, count, max_results,
-        # maxItems, max_items & per_page.
         sig { returns(T.nilable(Integer)) }
         attr_reader :page_budget_ms
 
         sig { params(page_budget_ms: Integer).void }
         attr_writer :page_budget_ms
 
+        # Items per page (1-100, default 20). Source, filters or credits can return fewer.
+        # Follow next_cursor for more pages. Its aliases are limit, count, max_results,
+        # maxItems, max_items & per_page.
         sig { returns(T.nilable(Integer)) }
         attr_reader :page_size
 
@@ -150,10 +150,10 @@ module XTwitterScraper
           # Pagination cursor for collection results. Also read as next_cursor, next_token,
           # pagination_token or continuation_token.
           cursor: nil,
+          page_budget_ms: nil,
           # Items per page (1-100, default 20). Source, filters or credits can return fewer.
           # Follow next_cursor for more pages. Its aliases are limit, count, max_results,
           # maxItems, max_items & per_page.
-          page_budget_ms: nil,
           page_size: nil,
           # Fields to keep in each row, comma-separated. Use dots for nested fields, such as
           # author.username. A list keeps the field in each item. Case & underscores do not

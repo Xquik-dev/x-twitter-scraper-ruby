@@ -29,7 +29,6 @@ module XTwitterScraper
       sig { params(message: String).void }
       attr_writer :message
 
-      # Machine-readable reason for the error.
       sig { returns(T.nilable(String)) }
       attr_reader :parameter
 
@@ -72,6 +71,7 @@ module XTwitterScraper
       sig { params(skipped: T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]).void }
       attr_writer :skipped
 
+      # Machine-readable reason for the error.
       sig { returns(T.nilable(String)) }
       attr_reader :reason
 
@@ -130,7 +130,6 @@ module XTwitterScraper
         error:,
         # Human-readable error guidance.
         message: nil,
-        # Machine-readable reason for the error.
         parameter: nil,
         required: nil,
         required_permission: nil,
@@ -138,6 +137,7 @@ module XTwitterScraper
         allowed_fields: nil,
         field_errors: nil,
         skipped: nil,
+        # Machine-readable reason for the error.
         reason: nil,
         # Seconds until the next permitted request.
         retry_after: nil,

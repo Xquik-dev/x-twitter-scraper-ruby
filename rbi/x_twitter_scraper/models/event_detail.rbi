@@ -52,7 +52,6 @@ module XTwitterScraper
       sig { params(monitor_name: String).void }
       attr_writer :monitor_name
 
-      # Keyword query for this detailed monitor event.
       sig { returns(T.nilable(String)) }
       attr_reader :author_id
 
@@ -77,6 +76,7 @@ module XTwitterScraper
       sig { params(post_url: String).void }
       attr_writer :post_url
 
+      # Keyword query for this detailed monitor event.
       sig { returns(T.nilable(String)) }
       attr_reader :query
 
@@ -141,11 +141,11 @@ module XTwitterScraper
         # Your monitor label when Xquik created this event, present when set. A rename
         # leaves the event's label unchanged.
         monitor_name: nil,
-        # Keyword query for this detailed monitor event.
         author_id: nil,
         author_username: nil,
         post_id: nil,
         post_url: nil,
+        # Keyword query for this detailed monitor event.
         query: nil,
         # Account username for this detailed monitor event.
         username: nil,
