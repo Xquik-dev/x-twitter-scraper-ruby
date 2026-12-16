@@ -1176,6 +1176,7 @@ module XTwitterScraper
             country: String,
             language: String,
             cursor: String,
+            page_budget_ms: Integer,
             page_size: Integer,
             fields: String,
             omit: String,
@@ -1198,6 +1199,7 @@ module XTwitterScraper
           # Pagination cursor for collection results. Also read as next_cursor, next_token,
           # pagination_token or continuation_token.
           cursor: nil,
+          page_budget_ms: nil,
           # Items per page (1-100, default 20). Source, filters or credits can return fewer.
           # Follow next_cursor for more pages. Its aliases are limit, count, max_results,
           # maxItems, max_items & per_page.

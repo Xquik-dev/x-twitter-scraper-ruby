@@ -29,7 +29,49 @@ module XTwitterScraper
       sig { params(message: String).void }
       attr_writer :message
 
-      # Machine-readable reason for a login cooldown.
+      sig { returns(T.nilable(String)) }
+      attr_reader :parameter
+
+      sig { params(parameter: String).void }
+      attr_writer :parameter
+
+      sig { returns(T.nilable(T::Array[String])) }
+      attr_reader :required
+
+      sig { params(required: T::Array[String]).void }
+      attr_writer :required
+
+      sig { returns(T.nilable(Symbol)) }
+      attr_reader :required_permission
+
+      sig { params(required_permission: Symbol).void }
+      attr_writer :required_permission
+
+      sig { returns(T.nilable(Symbol)) }
+      attr_reader :required_scope
+
+      sig { params(required_scope: Symbol).void }
+      attr_writer :required_scope
+
+      sig { returns(T.nilable(T::Array[String])) }
+      attr_reader :allowed_fields
+
+      sig { params(allowed_fields: T::Array[String]).void }
+      attr_writer :allowed_fields
+
+      sig { returns(T.nilable(T::Array[XTwitterScraper::Models::Error::FieldError])) }
+      attr_reader :field_errors
+
+      sig { params(field_errors: T::Array[XTwitterScraper::Models::Error::FieldError]).void }
+      attr_writer :field_errors
+
+      sig { returns(T.nilable(T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped])) }
+      attr_reader :skipped
+
+      sig { params(skipped: T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]).void }
+      attr_writer :skipped
+
+      # Machine-readable reason for the error.
       sig { returns(T.nilable(String)) }
       attr_reader :reason
 
@@ -71,6 +113,13 @@ module XTwitterScraper
               XTwitterScraper::Error::Error::StructuredError::OrHash
             ),
           message: String,
+          parameter: String,
+          required: T::Array[String],
+          required_permission: Symbol,
+          required_scope: Symbol,
+          allowed_fields: T::Array[String],
+          field_errors: T::Array[XTwitterScraper::Models::Error::FieldError],
+          skipped: T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped],
           reason: String,
           retry_after: Integer,
           retry_after_ms: Integer,
@@ -81,7 +130,14 @@ module XTwitterScraper
         error:,
         # Human-readable error guidance.
         message: nil,
-        # Machine-readable reason for a login cooldown.
+        parameter: nil,
+        required: nil,
+        required_permission: nil,
+        required_scope: nil,
+        allowed_fields: nil,
+        field_errors: nil,
+        skipped: nil,
+        # Machine-readable reason for the error.
         reason: nil,
         # Seconds until the next permitted request.
         retry_after: nil,
@@ -104,6 +160,13 @@ module XTwitterScraper
                 XTwitterScraper::Error::Error::StructuredError
               ),
             message: String,
+            parameter: String,
+            required: T::Array[String],
+            required_permission: Symbol,
+            required_scope: Symbol,
+            allowed_fields: T::Array[String],
+            field_errors: T::Array[XTwitterScraper::Models::Error::FieldError],
+            skipped: T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped],
             reason: String,
             retry_after: Integer,
             retry_after_ms: Integer,
@@ -112,6 +175,63 @@ module XTwitterScraper
         )
       end
       def to_hash
+      end
+
+      module RequiredScope
+        extend XTwitterScraper::Internal::Type::Enum
+
+        WRITE = T.let(:write, Symbol)
+        MONITORS = T.let(:monitors, Symbol)
+        EXPORTS = T.let(:exports, Symbol)
+        BILLING = T.let(:billing, Symbol)
+        FULL = T.let(:full, Symbol)
+      end
+
+      class FieldError < XTwitterScraper::Internal::Type::BaseModel
+        sig { returns(Symbol) }
+        attr_accessor :code
+
+        sig { returns(String) }
+        attr_accessor :field
+
+        sig { returns(String) }
+        attr_accessor :message
+
+        sig { returns(Symbol) }
+        attr_accessor :path
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :suggestion
+
+        sig { params(suggestion: String).void }
+        attr_writer :suggestion
+
+        sig do
+          params(
+            field: String,
+            message: String,
+            path: Symbol,
+            code: Symbol,
+            suggestion: String
+          ).returns(T.attached_class)
+        end
+        def self.new(field:, message:, path:, code: :unknown_field, suggestion: nil)
+        end
+
+        sig do
+          override.returns(
+            { code: Symbol, field: String, message: String, path: Symbol, suggestion: String }
+          )
+        end
+        def to_hash
+        end
+
+        module Path
+          extend XTwitterScraper::Internal::Type::Enum
+
+          FIELDS = T.let(:"query.fields", Symbol)
+          OMIT = T.let(:"query.omit", Symbol)
+        end
       end
 
       module Error
@@ -704,6 +824,326 @@ module XTwitterScraper
               :x_write_failed,
               XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
             )
+          X_ACCOUNT_CONNECT_PERMISSION_REQUIRED =
+            T.let(
+              :x_account_connect_permission_required,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_ACCOUNT_MISMATCH =
+            T.let(
+              :x_account_mismatch,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          API_KEY_EXPIRED =
+            T.let(
+              :api_key_expired,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          API_KEY_PAUSED =
+            T.let(
+              :api_key_paused,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          API_KEY_BUDGET_REACHED =
+            T.let(
+              :api_key_budget_reached,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          API_KEY_REVOKED =
+            T.let(
+              :api_key_revoked,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          IP_NOT_ALLOWED =
+            T.let(
+              :ip_not_allowed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          CLOSED =
+            T.let(
+              :closed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_MEDIA_URL =
+            T.let(
+              :invalid_media_url,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_MESSAGE_ID =
+            T.let(
+              :invalid_message_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INSUFFICIENT_SCOPE =
+            T.let(
+              :insufficient_scope,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          JOB_NOT_FOUND =
+            T.let(
+              :job_not_found,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          MEDIA_NOT_UPLOADED =
+            T.let(
+              :media_not_uploaded,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          MEDIA_TOO_LARGE =
+            T.let(
+              :media_too_large,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          MEDIA_UNAVAILABLE =
+            T.let(
+              :media_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_USERNAME_TAKEN =
+            T.let(
+              :x_username_taken,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          EXTRACTION_TERMINAL =
+            T.let(
+              :extraction_terminal,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          POST_UNAVAILABLE =
+            T.let(
+              :post_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          PRICE_CHANGED =
+            T.let(
+              :price_changed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          SESSION_REQUIRED =
+            T.let(
+              :session_required,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          BOOKMARK_FOLDERS_UNAVAILABLE =
+            T.let(
+              :bookmark_folders_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          BROADCAST_NOT_FOUND =
+            T.let(
+              :broadcast_not_found,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          CONTRIBUTOR_NOT_FOUND =
+            T.let(
+              :contributor_not_found,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          CURSOR_ACCOUNT_UNAVAILABLE =
+            T.let(
+              :cursor_account_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          DRAW_TOO_LARGE =
+            T.let(
+              :draw_too_large,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          EXPIRED =
+            T.let(
+              :expired,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          IDEMPOTENCY_IN_PROGRESS =
+            T.let(
+              :idempotency_in_progress,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_BROADCAST_ID =
+            T.let(
+              :invalid_broadcast_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_COMMUNITY_TOPIC =
+            T.let(
+              :invalid_community_topic,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_CONTRIBUTOR_ALIAS =
+            T.let(
+              :invalid_contributor_alias,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_CURSOR =
+            T.let(
+              :invalid_cursor,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_JOB_FILTER =
+            T.let(
+              :invalid_job_filter,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_JOB_ID =
+            T.let(
+              :invalid_job_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_NEWS_ID =
+            T.let(
+              :invalid_news_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          INVALID_SPACE_ID =
+            T.let(
+              :invalid_space_id,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          LIKES_UNAVAILABLE =
+            T.let(
+              :likes_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          LIST_NOT_FOUND =
+            T.let(
+              :list_not_found,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          MISSING_URL =
+            T.let(
+              :missing_url,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          NEWS_NOT_FOUND =
+            T.let(
+              :news_not_found,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          PAGINATION_STALLED =
+            T.let(
+              :pagination_stalled,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          REPLAY_UNAVAILABLE =
+            T.let(
+              :replay_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          RETWEETERS_INCOMPLETE =
+            T.let(
+              :retweeters_incomplete,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          SEARCH_UNAVAILABLE =
+            T.let(
+              :search_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          SPACE_CANCELED =
+            T.let(
+              :space_canceled,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          SPACE_NOT_ENDED =
+            T.let(
+              :space_not_ended,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          TELEGRAM_UNAVAILABLE =
+            T.let(
+              :telegram_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          TOO_MANY_STREAMS =
+            T.let(
+              :too_many_streams,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          TOPUP_IN_PROGRESS =
+            T.let(
+              :topup_in_progress,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          UNSUPPORTED_CURSOR_PARAMETER =
+            T.let(
+              :unsupported_cursor_parameter,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          UNSUPPORTED_MEDIA_COMBINATION =
+            T.let(
+              :unsupported_media_combination,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_AUTOMATION_REFUSED =
+            T.let(
+              :x_automation_refused,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_COMMUNITY_CREATION_CLOSED =
+            T.let(
+              :x_community_creation_closed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_COMMUNITY_NOT_JOINED =
+            T.let(
+              :x_community_not_joined,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_COMMUNITY_NOT_SELECTABLE =
+            T.let(
+              :x_community_not_selectable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_COMMUNITY_POST_PUBLIC =
+            T.let(
+              :x_community_post_public,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_COMMUNITY_POST_REMOVED =
+            T.let(
+              :x_community_post_removed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_DM_NOT_DELETED =
+            T.let(
+              :x_dm_not_deleted,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_DM_NOT_SENT =
+            T.let(
+              :x_dm_not_sent,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_IMAGE_INVALID =
+            T.let(
+              :x_image_invalid,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_MEDIA_REJECTED =
+            T.let(
+              :x_media_rejected,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_POST_NOT_SENT =
+            T.let(
+              :x_post_not_sent,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_REPLY_NOT_ALLOWED =
+            T.let(
+              :x_reply_not_allowed,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_REPLY_TARGET_UNAVAILABLE =
+            T.let(
+              :x_reply_target_unavailable,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
+          X_VIDEO_TOO_LARGE =
+            T.let(
+              :x_video_too_large,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
 
           sig do
             override.returns(
@@ -742,16 +1182,30 @@ module XTwitterScraper
           end
           attr_accessor :type
 
+          sig { returns(T.nilable(String)) }
+          attr_reader :reason
+
+          sig { params(reason: String).void }
+          attr_writer :reason
+
+          sig { returns(T.nilable(String)) }
+          attr_reader :next_step
+
+          sig { params(next_step: String).void }
+          attr_writer :next_step
+
           sig do
             params(
               code:
                 XTwitterScraper::Error::Error::StructuredError::Code::OrSymbol,
               message: String,
               type:
-                XTwitterScraper::Error::Error::StructuredError::Type::OrSymbol
+                XTwitterScraper::Error::Error::StructuredError::Type::OrSymbol,
+              reason: String,
+              next_step: String
             ).returns(T.attached_class)
           end
-          def self.new(code:, message:, type:)
+          def self.new(code:, message:, type:, reason: nil, next_step: nil)
           end
 
           sig do
@@ -761,7 +1215,9 @@ module XTwitterScraper
                   XTwitterScraper::Error::Error::StructuredError::Code::OrSymbol,
                 message: String,
                 type:
-                  XTwitterScraper::Error::Error::StructuredError::Type::OrSymbol
+                  XTwitterScraper::Error::Error::StructuredError::Type::OrSymbol,
+                reason: String,
+                next_step: String
               }
             )
           end
@@ -1348,6 +1804,326 @@ module XTwitterScraper
             X_WRITE_FAILED =
               T.let(
                 :x_write_failed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_ACCOUNT_CONNECT_PERMISSION_REQUIRED =
+              T.let(
+                :x_account_connect_permission_required,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_ACCOUNT_MISMATCH =
+              T.let(
+                :x_account_mismatch,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            API_KEY_EXPIRED =
+              T.let(
+                :api_key_expired,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            API_KEY_PAUSED =
+              T.let(
+                :api_key_paused,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            API_KEY_BUDGET_REACHED =
+              T.let(
+                :api_key_budget_reached,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            API_KEY_REVOKED =
+              T.let(
+                :api_key_revoked,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            IP_NOT_ALLOWED =
+              T.let(
+                :ip_not_allowed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            CLOSED =
+              T.let(
+                :closed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_MEDIA_URL =
+              T.let(
+                :invalid_media_url,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_MESSAGE_ID =
+              T.let(
+                :invalid_message_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INSUFFICIENT_SCOPE =
+              T.let(
+                :insufficient_scope,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            JOB_NOT_FOUND =
+              T.let(
+                :job_not_found,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            MEDIA_NOT_UPLOADED =
+              T.let(
+                :media_not_uploaded,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            MEDIA_TOO_LARGE =
+              T.let(
+                :media_too_large,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            MEDIA_UNAVAILABLE =
+              T.let(
+                :media_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_USERNAME_TAKEN =
+              T.let(
+                :x_username_taken,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            EXTRACTION_TERMINAL =
+              T.let(
+                :extraction_terminal,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            POST_UNAVAILABLE =
+              T.let(
+                :post_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            PRICE_CHANGED =
+              T.let(
+                :price_changed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            SESSION_REQUIRED =
+              T.let(
+                :session_required,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            BOOKMARK_FOLDERS_UNAVAILABLE =
+              T.let(
+                :bookmark_folders_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            BROADCAST_NOT_FOUND =
+              T.let(
+                :broadcast_not_found,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            CONTRIBUTOR_NOT_FOUND =
+              T.let(
+                :contributor_not_found,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            CURSOR_ACCOUNT_UNAVAILABLE =
+              T.let(
+                :cursor_account_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            DRAW_TOO_LARGE =
+              T.let(
+                :draw_too_large,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            EXPIRED =
+              T.let(
+                :expired,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            IDEMPOTENCY_IN_PROGRESS =
+              T.let(
+                :idempotency_in_progress,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_BROADCAST_ID =
+              T.let(
+                :invalid_broadcast_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_COMMUNITY_TOPIC =
+              T.let(
+                :invalid_community_topic,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_CONTRIBUTOR_ALIAS =
+              T.let(
+                :invalid_contributor_alias,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_CURSOR =
+              T.let(
+                :invalid_cursor,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_JOB_FILTER =
+              T.let(
+                :invalid_job_filter,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_JOB_ID =
+              T.let(
+                :invalid_job_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_NEWS_ID =
+              T.let(
+                :invalid_news_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            INVALID_SPACE_ID =
+              T.let(
+                :invalid_space_id,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            LIKES_UNAVAILABLE =
+              T.let(
+                :likes_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            LIST_NOT_FOUND =
+              T.let(
+                :list_not_found,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            MISSING_URL =
+              T.let(
+                :missing_url,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            NEWS_NOT_FOUND =
+              T.let(
+                :news_not_found,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            PAGINATION_STALLED =
+              T.let(
+                :pagination_stalled,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            REPLAY_UNAVAILABLE =
+              T.let(
+                :replay_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            RETWEETERS_INCOMPLETE =
+              T.let(
+                :retweeters_incomplete,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            SEARCH_UNAVAILABLE =
+              T.let(
+                :search_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            SPACE_CANCELED =
+              T.let(
+                :space_canceled,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            SPACE_NOT_ENDED =
+              T.let(
+                :space_not_ended,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            TELEGRAM_UNAVAILABLE =
+              T.let(
+                :telegram_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            TOO_MANY_STREAMS =
+              T.let(
+                :too_many_streams,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            TOPUP_IN_PROGRESS =
+              T.let(
+                :topup_in_progress,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            UNSUPPORTED_CURSOR_PARAMETER =
+              T.let(
+                :unsupported_cursor_parameter,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            UNSUPPORTED_MEDIA_COMBINATION =
+              T.let(
+                :unsupported_media_combination,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_AUTOMATION_REFUSED =
+              T.let(
+                :x_automation_refused,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_COMMUNITY_CREATION_CLOSED =
+              T.let(
+                :x_community_creation_closed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_COMMUNITY_NOT_JOINED =
+              T.let(
+                :x_community_not_joined,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_COMMUNITY_NOT_SELECTABLE =
+              T.let(
+                :x_community_not_selectable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_COMMUNITY_POST_PUBLIC =
+              T.let(
+                :x_community_post_public,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_COMMUNITY_POST_REMOVED =
+              T.let(
+                :x_community_post_removed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_DM_NOT_DELETED =
+              T.let(
+                :x_dm_not_deleted,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_DM_NOT_SENT =
+              T.let(
+                :x_dm_not_sent,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_IMAGE_INVALID =
+              T.let(
+                :x_image_invalid,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_MEDIA_REJECTED =
+              T.let(
+                :x_media_rejected,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_POST_NOT_SENT =
+              T.let(
+                :x_post_not_sent,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_REPLY_NOT_ALLOWED =
+              T.let(
+                :x_reply_not_allowed,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_REPLY_TARGET_UNAVAILABLE =
+              T.let(
+                :x_reply_target_unavailable,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_VIDEO_TOO_LARGE =
+              T.let(
+                :x_video_too_large,
                 XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
               )
 

@@ -20,7 +20,7 @@ module XTwitterScraper
           end
 
         # Array of event types to subscribe to.
-        sig { returns(T::Array[XTwitterScraper::EventType::OrSymbol]) }
+        sig { returns(T::Array[XTwitterScraper::KeywordEventType::OrSymbol]) }
         attr_accessor :event_types
 
         # X search query to monitor. Whitespace is normalized.
@@ -36,7 +36,7 @@ module XTwitterScraper
 
         sig do
           params(
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
             query: String,
             name: String,
             request_options: XTwitterScraper::RequestOptions::OrHash
@@ -56,7 +56,7 @@ module XTwitterScraper
         sig do
           override.returns(
             {
-              event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+              event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
               query: String,
               name: String,
               request_options: XTwitterScraper::RequestOptions

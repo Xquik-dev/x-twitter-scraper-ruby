@@ -9,6 +9,7 @@ module XTwitterScraper
         {
           id: String,
           created_at: Time,
+          challenge_id: String,
           expires_at: Time,
           health: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::health,
           status: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::status,
@@ -25,6 +26,10 @@ module XTwitterScraper
         attr_reader created_at: Time?
 
         def created_at=: (Time) -> Time
+
+        attr_reader challenge_id: String?
+
+        def challenge_id=: (String) -> String
 
         attr_reader expires_at: Time?
 
@@ -64,6 +69,7 @@ module XTwitterScraper
           id: String,
           status: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::status,
           ?created_at: Time,
+          ?challenge_id: String,
           ?expires_at: Time,
           ?health: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::health,
           ?message: String,
@@ -76,6 +82,7 @@ module XTwitterScraper
         def to_hash: -> {
           id: String,
           created_at: Time,
+          challenge_id: String,
           expires_at: Time,
           health: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::health,
           status: XTwitterScraper::Models::X::AccountConnectionChallengeSubmitResponse::status,

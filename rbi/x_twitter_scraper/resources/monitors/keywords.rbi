@@ -14,7 +14,7 @@ module XTwitterScraper
         # included. Creation requires available credits for the first hourly charge.
         sig do
           params(
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
             query: String,
             name: String,
             request_options: XTwitterScraper::RequestOptions::OrHash
@@ -49,7 +49,7 @@ module XTwitterScraper
         sig do
           params(
             id: String,
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
             is_active: T::Boolean,
             name: T.nilable(String),
             request_options: XTwitterScraper::RequestOptions::OrHash

@@ -6,13 +6,13 @@ module XTwitterScraper
   module Models
     type draft_list_response =
       {
-        drafts: ::Array[XTwitterScraper::Draft],
+        drafts: ::Array[XTwitterScraper::DraftDetail],
         has_more: bool,
         next_cursor: String
       }
 
     class DraftListResponse < XTwitterScraper::Internal::Type::BaseModel
-      attr_accessor drafts: ::Array[XTwitterScraper::Draft]
+      attr_accessor drafts: ::Array[XTwitterScraper::DraftDetail]
 
       attr_accessor has_more: bool
 
@@ -21,13 +21,13 @@ module XTwitterScraper
       def next_cursor=: (String) -> String
 
       def initialize: (
-        drafts: ::Array[XTwitterScraper::Draft],
+        drafts: ::Array[XTwitterScraper::DraftDetail],
         has_more: bool,
         ?next_cursor: String
       ) -> void
 
       def to_hash: -> {
-        drafts: ::Array[XTwitterScraper::Draft],
+        drafts: ::Array[XTwitterScraper::DraftDetail],
         has_more: bool,
         next_cursor: String
       }

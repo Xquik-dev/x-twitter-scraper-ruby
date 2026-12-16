@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Xquik contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+module XTwitterScraper
+  module Models
+    type keyword_event_type =
+      :"tweet.new"
+      | :"tweet.quote"
+      | :"tweet.reply"
+      | :"tweet.retweet"
+      | :"tweet.media"
+      | :"tweet.link"
+      | :"tweet.poll"
+      | :"tweet.mention"
+      | :"tweet.hashtag"
+      | :"tweet.longform"
+
+    module KeywordEventType
+      extend XTwitterScraper::Internal::Type::Enum
+
+      TWEET_NEW: :"tweet.new"
+      TWEET_QUOTE: :"tweet.quote"
+      TWEET_REPLY: :"tweet.reply"
+      TWEET_RETWEET: :"tweet.retweet"
+      TWEET_MEDIA: :"tweet.media"
+      TWEET_LINK: :"tweet.link"
+      TWEET_POLL: :"tweet.poll"
+      TWEET_MENTION: :"tweet.mention"
+      TWEET_HASHTAG: :"tweet.hashtag"
+      TWEET_LONGFORM: :"tweet.longform"
+
+      def self?.values: -> ::Array[XTwitterScraper::Models::keyword_event_type]
+    end
+  end
+end

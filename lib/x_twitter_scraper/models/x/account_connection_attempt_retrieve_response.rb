@@ -135,17 +135,23 @@ module XTwitterScraper
           #   @return [Symbol, :failed]
           required :status, const: :failed
 
+          # @!attribute retry_after_ms
+          #
+          #   @return [Integer, nil]
+          optional :retry_after_ms, Integer, api_name: :retryAfterMs
+
           # @!attribute reason
           #
           #   @return [String, nil]
           optional :reason, String
 
-          # @!method initialize(id:, error:, retryable:, reason: nil, object: :x_account_connection_attempt, status: :failed)
+          # @!method initialize(id:, error:, retryable:, retry_after_ms: nil, reason: nil, object: :x_account_connection_attempt, status: :failed)
           #   The connection reached a final failure.
           #
           #   @param id [String]
           #   @param error [String]
           #   @param retryable [Boolean]
+          #   @param retry_after_ms [Integer]
           #   @param reason [String]
           #   @param object [Symbol, :x_account_connection_attempt]
           #   @param status [Symbol, :failed]
@@ -168,6 +174,11 @@ module XTwitterScraper
           #
           #   @return [String]
           required :id, String
+
+          # @!attribute challenge_id
+          #
+          #   @return [String]
+          required :challenge_id, String, api_name: :challengeId
 
           # @!attribute expires_at
           #
@@ -194,11 +205,12 @@ module XTwitterScraper
           #   @return [String]
           required :username, String
 
-          # @!method initialize(id:, expires_at:, message:, username:, object: :x_account_connection_challenge, status: :requires_email_code)
+          # @!method initialize(id:, challenge_id:, expires_at:, message:, username:, object: :x_account_connection_challenge, status: :requires_email_code)
           #   Resumable account connection challenge. Submit the email code to finish the same
           #   connection attempt.
           #
           #   @param id [String]
+          #   @param challenge_id [String]
           #   @param expires_at [Time]
           #   @param message [String]
           #   @param username [String]

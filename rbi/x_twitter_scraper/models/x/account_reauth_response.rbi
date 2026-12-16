@@ -208,6 +208,9 @@ module XTwitterScraper
           sig { returns(String) }
           attr_accessor :id
 
+          sig { returns(String) }
+          attr_accessor :challenge_id
+
           sig { returns(Time) }
           attr_accessor :expires_at
 
@@ -228,6 +231,7 @@ module XTwitterScraper
           sig do
             params(
               id: String,
+              challenge_id: String,
               expires_at: Time,
               message: String,
               username: String,
@@ -237,6 +241,7 @@ module XTwitterScraper
           end
           def self.new(
             id:,
+            challenge_id:,
             expires_at:,
             message:,
             username:,
@@ -249,6 +254,7 @@ module XTwitterScraper
             override.returns(
               {
                 id: String,
+                challenge_id: String,
                 expires_at: Time,
                 message: String,
                 object: Symbol,

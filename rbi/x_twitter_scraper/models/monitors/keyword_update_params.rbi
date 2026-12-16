@@ -24,13 +24,13 @@ module XTwitterScraper
 
         # Array of event types to subscribe to.
         sig do
-          returns(T.nilable(T::Array[XTwitterScraper::EventType::OrSymbol]))
+          returns(T.nilable(T::Array[XTwitterScraper::KeywordEventType::OrSymbol]))
         end
         attr_reader :event_types
 
         sig do
           params(
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol]
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol]
           ).void
         end
         attr_writer :event_types
@@ -48,7 +48,7 @@ module XTwitterScraper
         sig do
           params(
             id: String,
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
             is_active: T::Boolean,
             name: T.nilable(String),
             request_options: XTwitterScraper::RequestOptions::OrHash
@@ -69,7 +69,7 @@ module XTwitterScraper
           override.returns(
             {
               id: String,
-              event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+              event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
               is_active: T::Boolean,
               name: T.nilable(String),
               request_options: XTwitterScraper::RequestOptions

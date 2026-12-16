@@ -292,6 +292,7 @@ module XTwitterScraper
 
   PostEngagementMetrics = XTwitterScraper::Models::PostEngagementMetrics
 
+  KeywordEventType = XTwitterScraper::Models::KeywordEventType
   PostEventType = XTwitterScraper::Models::PostEventType
 
   PostMetricPoint = XTwitterScraper::Models::PostMetricPoint

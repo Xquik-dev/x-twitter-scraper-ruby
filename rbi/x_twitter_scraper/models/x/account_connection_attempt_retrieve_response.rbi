@@ -163,6 +163,12 @@ module XTwitterScraper
           sig { returns(Symbol) }
           attr_accessor :status
 
+          sig { returns(T.nilable(Integer)) }
+          attr_reader :retry_after_ms
+
+          sig { params(retry_after_ms: Integer).void }
+          attr_writer :retry_after_ms
+
           sig { returns(T.nilable(String)) }
           attr_reader :reason
 
@@ -175,6 +181,7 @@ module XTwitterScraper
               id: String,
               error: String,
               retryable: T::Boolean,
+              retry_after_ms: Integer,
               reason: String,
               object: Symbol,
               status: Symbol
@@ -184,6 +191,7 @@ module XTwitterScraper
             id:,
             error:,
             retryable:,
+            retry_after_ms: nil,
             reason: nil,
             object: :x_account_connection_attempt,
             status: :failed
@@ -198,6 +206,7 @@ module XTwitterScraper
                 object: Symbol,
                 retryable: T::Boolean,
                 status: Symbol,
+                retry_after_ms: Integer,
                 reason: String
               }
             )
@@ -227,6 +236,9 @@ module XTwitterScraper
           sig { returns(String) }
           attr_accessor :id
 
+          sig { returns(String) }
+          attr_accessor :challenge_id
+
           sig { returns(Time) }
           attr_accessor :expires_at
 
@@ -247,6 +259,7 @@ module XTwitterScraper
           sig do
             params(
               id: String,
+              challenge_id: String,
               expires_at: Time,
               message: String,
               username: String,
@@ -256,6 +269,7 @@ module XTwitterScraper
           end
           def self.new(
             id:,
+            challenge_id:,
             expires_at:,
             message:,
             username:,
@@ -268,6 +282,7 @@ module XTwitterScraper
             override.returns(
               {
                 id: String,
+                challenge_id: String,
                 expires_at: Time,
                 message: String,
                 object: Symbol,

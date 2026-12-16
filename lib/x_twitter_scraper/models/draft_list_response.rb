@@ -10,8 +10,8 @@ module XTwitterScraper
     class DraftListResponse < XTwitterScraper::Internal::Type::BaseModel
       # @!attribute drafts
       #
-      #   @return [Array<XTwitterScraper::Models::Draft>]
-      required :drafts, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Draft] }
+      #   @return [Array<XTwitterScraper::Models::DraftDetail>]
+      required :drafts, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::DraftDetail] }
 
       # @!attribute has_more
       #
@@ -24,7 +24,7 @@ module XTwitterScraper
       optional :next_cursor, String, api_name: :nextCursor
 
       # @!method initialize(drafts:, has_more:, next_cursor: nil)
-      #   @param drafts [Array<XTwitterScraper::Models::Draft>]
+      #   @param drafts [Array<XTwitterScraper::Models::DraftDetail>]
       #   @param has_more [Boolean]
       #   @param next_cursor [String]
     end

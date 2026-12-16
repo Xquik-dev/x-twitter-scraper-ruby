@@ -20,6 +20,7 @@ class XTwitterScraper::Test::AccountConnectionWireTest < Minitest::Test
   CHALLENGE = {
     object: "x_account_connection_challenge",
     id: "xcc_0123456789abcdef0123456789abcdef",
+    challengeId: "xcc_0123456789abcdef0123456789abcdef",
     status: "requires_email_code",
     expiresAt: "2026-11-09T00:15:00.000Z",
     message: "Enter the code X sent to the account's email.",
@@ -96,8 +97,49 @@ class XTwitterScraper::Test::AccountConnectionWireTest < Minitest::Test
 
     assert_instance_of(XTwitterScraper::Models::X::AccountReauthResponse::XAccountConnectionChallenge, response)
     assert_equal(:requires_email_code, response.status)
+    assert_equal(CHALLENGE[:id], response.challenge_id)
     assert_equal(Time.utc(2026, 11, 9, 0, 15), response.expires_at)
     assert_equal("your_x_username", response.username)
+  end
+
+  def test_create_reads_the_challenge_id
+    stub_request(:post, "http://localhost/x/accounts").to_return_json(status: 202, body: CHALLENGE)
+    response = client.x.accounts.create(
+      username: "your_x_username",
+      email: "account@example.com",
+      password: "<ACCOUNT_PASSWORD>",
+      totp_secret: "<TOTP_SECRET>"
+    )
+
+    assert_equal(CHALLENGE[:id], response.challenge_id)
+  end
+
+  def test_attempt_and_submit_read_the_challenge_id
+    stub_request(:get, "http://localhost/x/account-connection-attempts/#{ATTEMPT_ID}")
+      .to_return_json(body: CHALLENGE)
+    stub_request(:post, "http://localhost/x/account-connection-challenges/#{CHALLENGE[:id]}/submit")
+      .to_return_json(status: 202, body: CHALLENGE)
+
+    attempt = client.x.account_connection_attempts.retrieve(ATTEMPT_ID)
+    assert_equal(CHALLENGE[:id], attempt.challenge_id)
+    response = client.x.account_connection_challenges.submit(attempt.challenge_id, email_code: "123456")
+    assert_equal(CHALLENGE[:id], response.challenge_id)
+  end
+
+  def test_failed_attempt_only_reports_a_delay_when_the_api_sends_one
+    failure = {
+      object: "x_account_connection_attempt",
+      id: ATTEMPT_ID,
+      status: "failed",
+      error: "service_unavailable",
+      retryable: true
+    }
+    stub_request(:get, "http://localhost/x/account-connection-attempts/#{ATTEMPT_ID}")
+      .to_return_json(body: failure.merge(retryAfterMs: 300_000))
+      .then.to_return_json(body: failure)
+
+    assert_equal(300_000, client.x.account_connection_attempts.retrieve(ATTEMPT_ID).retry_after_ms)
+    assert_nil(client.x.account_connection_attempts.retrieve(ATTEMPT_ID).retry_after_ms)
   end
 
   def test_reauth_reads_the_signed_in_account

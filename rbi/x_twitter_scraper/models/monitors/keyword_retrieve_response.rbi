@@ -23,7 +23,7 @@ module XTwitterScraper
         attr_accessor :created_at
 
         # Array of event types to subscribe to.
-        sig { returns(T::Array[XTwitterScraper::EventType::TaggedSymbol]) }
+        sig { returns(T::Array[XTwitterScraper::KeywordEventType::TaggedSymbol]) }
         attr_accessor :event_types
 
         sig { returns(T::Boolean) }
@@ -74,7 +74,7 @@ module XTwitterScraper
           params(
             id: String,
             created_at: Time,
-            event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
+            event_types: T::Array[XTwitterScraper::KeywordEventType::OrSymbol],
             is_active: T::Boolean,
             next_billing_at: Time,
             query: String,
@@ -108,7 +108,7 @@ module XTwitterScraper
             {
               id: String,
               created_at: Time,
-              event_types: T::Array[XTwitterScraper::EventType::TaggedSymbol],
+              event_types: T::Array[XTwitterScraper::KeywordEventType::TaggedSymbol],
               is_active: T::Boolean,
               next_billing_at: Time,
               query: String,

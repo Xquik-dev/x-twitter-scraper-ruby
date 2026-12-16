@@ -8,7 +8,7 @@ module XTwitterScraper
       type keyword_update_params =
         {
           id: String,
-          event_types: ::Array[XTwitterScraper::Models::event_type],
+          event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           is_active: bool,
           name: String?
         }
@@ -20,11 +20,11 @@ module XTwitterScraper
 
         attr_accessor id: String
 
-        attr_reader event_types: ::Array[XTwitterScraper::Models::event_type]?
+        attr_reader event_types: ::Array[XTwitterScraper::Models::keyword_event_type]?
 
         def event_types=: (
-          ::Array[XTwitterScraper::Models::event_type]
-        ) -> ::Array[XTwitterScraper::Models::event_type]
+          ::Array[XTwitterScraper::Models::keyword_event_type]
+        ) -> ::Array[XTwitterScraper::Models::keyword_event_type]
 
         attr_reader is_active: bool?
 
@@ -34,7 +34,7 @@ module XTwitterScraper
 
         def initialize: (
           id: String,
-          ?event_types: ::Array[XTwitterScraper::Models::event_type],
+          ?event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           ?is_active: bool,
           ?name: String?,
           ?request_options: XTwitterScraper::request_opts
@@ -42,7 +42,7 @@ module XTwitterScraper
 
         def to_hash: -> {
           id: String,
-          event_types: ::Array[XTwitterScraper::Models::event_type],
+          event_types: ::Array[XTwitterScraper::Models::keyword_event_type],
           is_active: bool,
           name: String?,
           request_options: XTwitterScraper::RequestOptions

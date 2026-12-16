@@ -47,6 +47,11 @@ module XTwitterScraper
         #   @return [String, nil]
         optional :cursor, String
 
+        # @!attribute page_budget_ms
+        #
+        #   @return [Integer, nil]
+        optional :page_budget_ms, Integer
+
         # @!attribute page_size
         #   Items per page (1-100, default 20). Source, filters or credits can return fewer.
         #   Follow next_cursor for more pages. Its aliases are limit, count, max_results,
@@ -75,7 +80,7 @@ module XTwitterScraper
         #   @return [String, nil]
         optional :omit, String
 
-        # @!method initialize(metric: nil, window: nil, country: nil, language: nil, cursor: nil, page_size: nil, fields: nil, omit: nil, request_options: {})
+        # @!method initialize(metric: nil, window: nil, country: nil, language: nil, cursor: nil, page_budget_ms: nil, page_size: nil, fields: nil, omit: nil, request_options: {})
         #   @param metric [Symbol, XTwitterScraper::Models::X::TweetListTopParams::Metric] What to rank tweets by. Defaults to likes. Singular names work too, such as like.
         #
         #   @param window [Symbol, XTwitterScraper::Models::X::TweetListTopParams::Window] How far back to look. Defaults to day. Also takes 24h, 7d, 30d, daily, weekly and monthly.
@@ -86,6 +91,7 @@ module XTwitterScraper
         #
         #   @param cursor [String] Pagination cursor for collection results. Also read as next_cursor, next_token, pagination_token or continuation_token.
         #
+        #   @param page_budget_ms [Integer]
         #   @param page_size [Integer] Items per page (1-100, default 20). Source, filters or credits can return fewer. Follow next_cursor for more pages. Its aliases are limit, count, max_results, maxItems, max_items & per_page.
         #
         #   @param fields [String] Fields to keep in each row, comma-separated. Use dots for nested fields, such as author.username. A list keeps the field in each item. Case & underscores do not matter. A row that lacks a field leaves it out. Cursors, counts & diagnostics always stay. An unknown name answers 400 unknown_field with the valid names, before any read. The price stays the same. SDK row types then hold only the named fields. A longer URL fails at the edge before Xquik reads it. Pick only the fields you need with `fields` & `omit`.

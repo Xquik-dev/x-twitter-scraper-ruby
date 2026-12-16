@@ -15,7 +15,7 @@ module XTwitterScraper
           )
         end
 
-      sig { returns(T::Array[XTwitterScraper::Draft]) }
+      sig { returns(T::Array[XTwitterScraper::DraftDetail]) }
       attr_accessor :drafts
 
       sig { returns(T::Boolean) }
@@ -29,7 +29,7 @@ module XTwitterScraper
 
       sig do
         params(
-          drafts: T::Array[XTwitterScraper::Draft::OrHash],
+          drafts: T::Array[XTwitterScraper::DraftDetail::OrHash],
           has_more: T::Boolean,
           next_cursor: String
         ).returns(T.attached_class)
@@ -40,7 +40,7 @@ module XTwitterScraper
       sig do
         override.returns(
           {
-            drafts: T::Array[XTwitterScraper::Draft],
+            drafts: T::Array[XTwitterScraper::DraftDetail],
             has_more: T::Boolean,
             next_cursor: String
           }

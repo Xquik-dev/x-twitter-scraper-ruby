@@ -18,8 +18,45 @@ module XTwitterScraper
       #   @return [String, nil]
       optional :message, String
 
+      # @!attribute parameter
+      #
+      #   @return [String, nil]
+      optional :parameter, String
+
+      # @!attribute required
+      #
+      #   @return [Array<String>, nil]
+      optional :required, -> { XTwitterScraper::Internal::Type::ArrayOf[String] }
+
+      # @!attribute required_permission
+      #
+      #   @return [Symbol, nil]
+      optional :required_permission, const: :connectsXAccounts, api_name: :requiredPermission
+
+      # @!attribute required_scope
+      #
+      #   @return [Symbol, nil]
+      optional :required_scope, enum: -> { XTwitterScraper::Error::RequiredScope }, api_name: :requiredScope
+
+      # @!attribute allowed_fields
+      #
+      #   @return [Array<String>, nil]
+      optional :allowed_fields,
+               -> { XTwitterScraper::Internal::Type::ArrayOf[String] },
+               api_name: :allowedFields
+
+      # @!attribute field_errors
+      #
+      #   @return [Array<XTwitterScraper::Models::Error::FieldError>, nil]
+      optional :field_errors, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::Error::FieldError] }, api_name: :fieldErrors
+
+      # @!attribute skipped
+      #
+      #   @return [Array<XTwitterScraper::Models::X::TweetListResponse::Skipped>, nil]
+      optional :skipped, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::X::TweetListResponse::Skipped] }
+
       # @!attribute reason
-      #   Machine-readable reason for a login cooldown.
+      #   Machine-readable reason for the error.
       #
       #   @return [String, nil]
       optional :reason, String
@@ -45,7 +82,7 @@ module XTwitterScraper
       #   @return [String, nil]
       optional :next_step, String
 
-      # @!method initialize(error:, message: nil, reason: nil, retry_after: nil, retry_after_ms: nil, next_step: nil)
+      # @!method initialize(error:, message: nil, parameter: nil, required: nil, required_permission: nil, required_scope: nil, allowed_fields: nil, field_errors: nil, skipped: nil, reason: nil, retry_after: nil, retry_after_ms: nil, next_step: nil)
       #   Error response. Default v1 returns a legacy string error code. Send
       #   `xquik-api-contract: 2026-04-29` to receive the structured best-practice error
       #   object.
@@ -54,13 +91,45 @@ module XTwitterScraper
       #
       #   @param message [String] Human-readable error guidance.
       #
-      #   @param reason [String] Machine-readable reason for a login cooldown.
+      #   @param parameter [String]
+      #   @param required [Array<String>]
+      #   @param required_permission [Symbol]
+      #   @param required_scope [Symbol]
+      #   @param allowed_fields [Array<String>]
+      #   @param field_errors [Array<XTwitterScraper::Models::Error::FieldError>]
+      #   @param skipped [Array<XTwitterScraper::Models::X::TweetListResponse::Skipped>]
+      #   @param reason [String] Machine-readable reason for the error.
       #
       #   @param retry_after [Integer] Seconds until the next permitted request.
       #
       #   @param retry_after_ms [Integer] Required wait in milliseconds.
       #
       #   @param next_step [String] What to do next. Every JSON error answer has one, except 499 when the caller already hung up. A temporary error says to wait, then send the same request again. Retry-After names the wait when sent. Any other error names the change it needs and says the same request fails the same way.
+
+      module RequiredScope
+        extend XTwitterScraper::Internal::Type::Enum
+
+        WRITE = :write
+        MONITORS = :monitors
+        EXPORTS = :exports
+        BILLING = :billing
+        FULL = :full
+      end
+
+      class FieldError < XTwitterScraper::Internal::Type::BaseModel
+        required :code, const: :unknown_field
+        required :field, String
+        required :message, String
+        required :path, enum: -> { XTwitterScraper::Error::FieldError::Path }
+        optional :suggestion, String
+
+        module Path
+          extend XTwitterScraper::Internal::Type::Enum
+
+          FIELDS = :"query.fields"
+          OMIT = :"query.omit"
+        end
+      end
 
       # @see XTwitterScraper::Models::Error#error
       module Error
@@ -187,6 +256,70 @@ module XTwitterScraper
           X_USER_LOOKUP_FAILED = :x_user_lookup_failed
           X_WRITE_AMBIGUOUS = :x_write_ambiguous
           X_WRITE_FAILED = :x_write_failed
+          X_ACCOUNT_CONNECT_PERMISSION_REQUIRED = :x_account_connect_permission_required
+          X_ACCOUNT_MISMATCH = :x_account_mismatch
+          API_KEY_EXPIRED = :api_key_expired
+          API_KEY_PAUSED = :api_key_paused
+          API_KEY_BUDGET_REACHED = :api_key_budget_reached
+          API_KEY_REVOKED = :api_key_revoked
+          IP_NOT_ALLOWED = :ip_not_allowed
+          CLOSED = :closed
+          INVALID_MEDIA_URL = :invalid_media_url
+          INVALID_MESSAGE_ID = :invalid_message_id
+          INSUFFICIENT_SCOPE = :insufficient_scope
+          JOB_NOT_FOUND = :job_not_found
+          MEDIA_NOT_UPLOADED = :media_not_uploaded
+          MEDIA_TOO_LARGE = :media_too_large
+          MEDIA_UNAVAILABLE = :media_unavailable
+          X_USERNAME_TAKEN = :x_username_taken
+          EXTRACTION_TERMINAL = :extraction_terminal
+          POST_UNAVAILABLE = :post_unavailable
+          PRICE_CHANGED = :price_changed
+          SESSION_REQUIRED = :session_required
+          BOOKMARK_FOLDERS_UNAVAILABLE = :bookmark_folders_unavailable
+          BROADCAST_NOT_FOUND = :broadcast_not_found
+          CONTRIBUTOR_NOT_FOUND = :contributor_not_found
+          CURSOR_ACCOUNT_UNAVAILABLE = :cursor_account_unavailable
+          DRAW_TOO_LARGE = :draw_too_large
+          EXPIRED = :expired
+          IDEMPOTENCY_IN_PROGRESS = :idempotency_in_progress
+          INVALID_BROADCAST_ID = :invalid_broadcast_id
+          INVALID_COMMUNITY_TOPIC = :invalid_community_topic
+          INVALID_CONTRIBUTOR_ALIAS = :invalid_contributor_alias
+          INVALID_CURSOR = :invalid_cursor
+          INVALID_JOB_FILTER = :invalid_job_filter
+          INVALID_JOB_ID = :invalid_job_id
+          INVALID_NEWS_ID = :invalid_news_id
+          INVALID_SPACE_ID = :invalid_space_id
+          LIKES_UNAVAILABLE = :likes_unavailable
+          LIST_NOT_FOUND = :list_not_found
+          MISSING_URL = :missing_url
+          NEWS_NOT_FOUND = :news_not_found
+          PAGINATION_STALLED = :pagination_stalled
+          REPLAY_UNAVAILABLE = :replay_unavailable
+          RETWEETERS_INCOMPLETE = :retweeters_incomplete
+          SEARCH_UNAVAILABLE = :search_unavailable
+          SPACE_CANCELED = :space_canceled
+          SPACE_NOT_ENDED = :space_not_ended
+          TELEGRAM_UNAVAILABLE = :telegram_unavailable
+          TOO_MANY_STREAMS = :too_many_streams
+          TOPUP_IN_PROGRESS = :topup_in_progress
+          UNSUPPORTED_CURSOR_PARAMETER = :unsupported_cursor_parameter
+          UNSUPPORTED_MEDIA_COMBINATION = :unsupported_media_combination
+          X_AUTOMATION_REFUSED = :x_automation_refused
+          X_COMMUNITY_CREATION_CLOSED = :x_community_creation_closed
+          X_COMMUNITY_NOT_JOINED = :x_community_not_joined
+          X_COMMUNITY_NOT_SELECTABLE = :x_community_not_selectable
+          X_COMMUNITY_POST_PUBLIC = :x_community_post_public
+          X_COMMUNITY_POST_REMOVED = :x_community_post_removed
+          X_DM_NOT_DELETED = :x_dm_not_deleted
+          X_DM_NOT_SENT = :x_dm_not_sent
+          X_IMAGE_INVALID = :x_image_invalid
+          X_MEDIA_REJECTED = :x_media_rejected
+          X_POST_NOT_SENT = :x_post_not_sent
+          X_REPLY_NOT_ALLOWED = :x_reply_not_allowed
+          X_REPLY_TARGET_UNAVAILABLE = :x_reply_target_unavailable
+          X_VIDEO_TOO_LARGE = :x_video_too_large
 
           # @!method self.values
           #   @return [Array<Symbol>]
@@ -208,7 +341,12 @@ module XTwitterScraper
           #   @return [Symbol, XTwitterScraper::Models::Error::Error::StructuredError::Type]
           required :type, enum: -> { XTwitterScraper::Error::Error::StructuredError::Type }
 
-          # @!method initialize(code:, message:, type:)
+          optional :reason, String
+          optional :next_step, String
+
+          # @!method initialize(code:, message:, type:, reason: nil, next_step: nil)
+          #   @param reason [String]
+          #   @param next_step [String]
           #   @param code [Symbol, XTwitterScraper::Models::Error::Error::StructuredError::Code]
           #   @param message [String]
           #   @param type [Symbol, XTwitterScraper::Models::Error::Error::StructuredError::Type]
@@ -331,6 +469,70 @@ module XTwitterScraper
             X_USER_LOOKUP_FAILED = :x_user_lookup_failed
             X_WRITE_AMBIGUOUS = :x_write_ambiguous
             X_WRITE_FAILED = :x_write_failed
+            X_ACCOUNT_CONNECT_PERMISSION_REQUIRED = :x_account_connect_permission_required
+            X_ACCOUNT_MISMATCH = :x_account_mismatch
+            API_KEY_EXPIRED = :api_key_expired
+            API_KEY_PAUSED = :api_key_paused
+            API_KEY_BUDGET_REACHED = :api_key_budget_reached
+            API_KEY_REVOKED = :api_key_revoked
+            IP_NOT_ALLOWED = :ip_not_allowed
+            CLOSED = :closed
+            INVALID_MEDIA_URL = :invalid_media_url
+            INVALID_MESSAGE_ID = :invalid_message_id
+            INSUFFICIENT_SCOPE = :insufficient_scope
+            JOB_NOT_FOUND = :job_not_found
+            MEDIA_NOT_UPLOADED = :media_not_uploaded
+            MEDIA_TOO_LARGE = :media_too_large
+            MEDIA_UNAVAILABLE = :media_unavailable
+            X_USERNAME_TAKEN = :x_username_taken
+            EXTRACTION_TERMINAL = :extraction_terminal
+            POST_UNAVAILABLE = :post_unavailable
+            PRICE_CHANGED = :price_changed
+            SESSION_REQUIRED = :session_required
+            BOOKMARK_FOLDERS_UNAVAILABLE = :bookmark_folders_unavailable
+            BROADCAST_NOT_FOUND = :broadcast_not_found
+            CONTRIBUTOR_NOT_FOUND = :contributor_not_found
+            CURSOR_ACCOUNT_UNAVAILABLE = :cursor_account_unavailable
+            DRAW_TOO_LARGE = :draw_too_large
+            EXPIRED = :expired
+            IDEMPOTENCY_IN_PROGRESS = :idempotency_in_progress
+            INVALID_BROADCAST_ID = :invalid_broadcast_id
+            INVALID_COMMUNITY_TOPIC = :invalid_community_topic
+            INVALID_CONTRIBUTOR_ALIAS = :invalid_contributor_alias
+            INVALID_CURSOR = :invalid_cursor
+            INVALID_JOB_FILTER = :invalid_job_filter
+            INVALID_JOB_ID = :invalid_job_id
+            INVALID_NEWS_ID = :invalid_news_id
+            INVALID_SPACE_ID = :invalid_space_id
+            LIKES_UNAVAILABLE = :likes_unavailable
+            LIST_NOT_FOUND = :list_not_found
+            MISSING_URL = :missing_url
+            NEWS_NOT_FOUND = :news_not_found
+            PAGINATION_STALLED = :pagination_stalled
+            REPLAY_UNAVAILABLE = :replay_unavailable
+            RETWEETERS_INCOMPLETE = :retweeters_incomplete
+            SEARCH_UNAVAILABLE = :search_unavailable
+            SPACE_CANCELED = :space_canceled
+            SPACE_NOT_ENDED = :space_not_ended
+            TELEGRAM_UNAVAILABLE = :telegram_unavailable
+            TOO_MANY_STREAMS = :too_many_streams
+            TOPUP_IN_PROGRESS = :topup_in_progress
+            UNSUPPORTED_CURSOR_PARAMETER = :unsupported_cursor_parameter
+            UNSUPPORTED_MEDIA_COMBINATION = :unsupported_media_combination
+            X_AUTOMATION_REFUSED = :x_automation_refused
+            X_COMMUNITY_CREATION_CLOSED = :x_community_creation_closed
+            X_COMMUNITY_NOT_JOINED = :x_community_not_joined
+            X_COMMUNITY_NOT_SELECTABLE = :x_community_not_selectable
+            X_COMMUNITY_POST_PUBLIC = :x_community_post_public
+            X_COMMUNITY_POST_REMOVED = :x_community_post_removed
+            X_DM_NOT_DELETED = :x_dm_not_deleted
+            X_DM_NOT_SENT = :x_dm_not_sent
+            X_IMAGE_INVALID = :x_image_invalid
+            X_MEDIA_REJECTED = :x_media_rejected
+            X_POST_NOT_SENT = :x_post_not_sent
+            X_REPLY_NOT_ALLOWED = :x_reply_not_allowed
+            X_REPLY_TARGET_UNAVAILABLE = :x_reply_target_unavailable
+            X_VIDEO_TOO_LARGE = :x_video_too_large
 
             # @!method self.values
             #   @return [Array<Symbol>]

@@ -14,6 +14,10 @@ module XTwitterScraper
         type: XTwitterScraper::Models::stream_event_type,
         keyword_monitor_id: String,
         monitor_name: String,
+        author_id: String,
+        author_username: String,
+        post_id: String,
+        post_url: String,
         query: String,
         username: String,
         x_event_id: String,
@@ -41,6 +45,22 @@ module XTwitterScraper
 
       def monitor_name=: (String) -> String
 
+      attr_reader author_id: String?
+
+      def author_id=: (String) -> String
+
+      attr_reader author_username: String?
+
+      def author_username=: (String) -> String
+
+      attr_reader post_id: String?
+
+      def post_id=: (String) -> String
+
+      attr_reader post_url: String?
+
+      def post_url=: (String) -> String
+
       attr_reader query: String?
 
       def query=: (String) -> String
@@ -66,6 +86,10 @@ module XTwitterScraper
         type: XTwitterScraper::Models::stream_event_type,
         ?keyword_monitor_id: String,
         ?monitor_name: String,
+        ?author_id: String,
+        ?author_username: String,
+        ?post_id: String,
+        ?post_url: String,
         ?query: String,
         ?username: String,
         ?x_event_id: String,
@@ -81,6 +105,10 @@ module XTwitterScraper
         type: XTwitterScraper::Models::stream_event_type,
         keyword_monitor_id: String,
         monitor_name: String,
+        author_id: String,
+        author_username: String,
+        post_id: String,
+        post_url: String,
         query: String,
         username: String,
         x_event_id: String,
