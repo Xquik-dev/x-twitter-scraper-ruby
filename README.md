@@ -5,7 +5,7 @@
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Ruby Twitter gem calls the Xquik REST API.
 
-Use this Twitter Ruby SDK as a Twitter scraper & tweet scraper.
+Search tweets with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 Public reads need no X (Twitter) developer account.
 
