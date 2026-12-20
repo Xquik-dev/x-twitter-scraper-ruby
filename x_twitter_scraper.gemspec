@@ -9,12 +9,12 @@ require_relative "lib/x_twitter_scraper/version"
 Gem::Specification.new do |s|
   s.name = "x-twitter-scraper"
   s.version = XTwitterScraper::VERSION
-  s.summary = "X (Twitter) API Ruby gem & Twitter scraper. Scrape tweets, read profiles, " \
-              "export followers & manage Twitter webhooks. Not affiliated with X Corp."
-  s.description = "X (Twitter) API Ruby gem & Twitter scraper by Xquik. " \
-                  "Scrape tweets, read timelines, export followers & manage Twitter webhooks with typed Ruby models. " \
+  s.summary = "X API & Twitter API Ruby gem. Scrape Twitter, scrape tweets & export Twitter followers " \
+              "as a Twitter scraper & tweet scraper. Not affiliated with X Corp."
+  s.description = "X API & Twitter API Ruby gem, Twitter scraper & tweet scraper by Xquik. " \
+                  "Scrape Twitter timelines, scrape tweets, export Twitter followers & manage Twitter webhooks with Ruby. " \
                   "Xquik is the world's fastest and cheapest X (Twitter) scraper service. " \
-                  "It returns the most complete X (Twitter) data. " \
+                  "It returns the most complete X (Twitter) data as a cheap Twitter API. " \
                   "Not affiliated with X Corp."
   s.authors = ["Xquik"]
   s.email = "support@xquik.com"
