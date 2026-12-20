@@ -1,14 +1,16 @@
-# X (Twitter) Ruby API SDK & Scraper by Xquik
+# X (Twitter) API Ruby Gem & Scraper by Xquik
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
-[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Ruby SDK calls the Xquik API.
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
-Use this X (Twitter) scraper Ruby SDK by Xquik to search tweets & posts.
-Export followers and read profiles as typed results.
+[Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+This Ruby gem calls the Xquik X (Twitter) API.
+
+Use this Ruby Twitter API gem & X (Twitter) scraper to scrape tweets.
+Read profiles, export followers & manage Twitter webhooks with typed Ruby models.
 Public reads need no X (Twitter) developer account.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service.
+It returns the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -36,6 +38,8 @@ bundle add x-twitter-scraper
 ```
 
 ## Scrape tweets with the Ruby X (Twitter) API
+
+Create an X API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys) and export it.
 
 ```ruby
 require "bundler/setup"
@@ -84,7 +88,7 @@ Checked on 2026-12-07. See each number with its date & source on [xquik.com/en/b
 
 ## Usage
 
-### Handling errors
+### Handle errors
 
 The SDK raises an `APIError` subclass for connection failures and non-2xx responses.
 
@@ -214,7 +218,7 @@ x_twitter_scraper.x.tweets.search(**params)
 
 ### Enums
 
-Tagged symbols replace [`T::Enum`](https://sorbet.org/docs/tenum) and remain runtime primitives.
+Tagged symbols replace [`T::Enum`](https://sorbet.org/docs/tenum) and stay plain Ruby symbols at runtime.
 
 ```ruby
 # :en
@@ -252,7 +256,7 @@ Private reads & account actions need a connected X (Twitter) account.
 
 ### Is this the official X API?
 
-No. Xquik runs its own REST API. This SDK calls that API, not the official X API.
+No. Xquik is an independent X (Twitter) API alternative. This gem calls the Xquik REST API.
 
 ## More Xquik tools
 
