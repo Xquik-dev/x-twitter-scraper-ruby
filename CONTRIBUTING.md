@@ -228,7 +228,14 @@ XQUIK_OPENAPI_SPEC=/path/to/openapi.json bundle exec ruby scripts/check_api_fiel
 
 ## Release
 
-A maintainer releases from a local machine. Run the dry run first.
+Push a matching `v<version>` tag on `main` to publish the gem.
+You can also run [Release](.github/workflows/release.yml) on `main` or the tag.
+On RubyGems.org, trust `Xquik-dev/x-twitter-scraper-ruby` and workflow `release.yml` for `x-twitter-scraper`.
+Leave the environment blank. The workflow needs no API key or one-time code.
+
+### Local releases
+
+To release from a local machine, run the dry run first.
 
 ```bash
 bin/release-local --dry-run
