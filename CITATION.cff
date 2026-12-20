@@ -4,7 +4,7 @@ title: Xquik X API & Twitter API Ruby Gem
 type: software
 abstract: >-
   X API & Twitter API Ruby gem, Twitter scraper & tweet scraper by Xquik.
-  Scrape tweets, export Twitter followers & manage Twitter webhooks with typed Ruby models.
+  Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com

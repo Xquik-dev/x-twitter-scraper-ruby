@@ -3,14 +3,13 @@
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-This Ruby Twitter gem calls the Xquik X API & Twitter API.
+This Ruby Twitter gem calls the Xquik REST API.
 
-Use this Twitter Ruby SDK, Twitter scraper & tweet scraper to scrape tweets.
-Scrape Twitter profiles, export Twitter followers & manage Twitter webhooks with typed Ruby models.
+Use this Twitter Ruby SDK as a Twitter scraper & tweet scraper.
+Run Twitter search, scrape tweets, export Twitter followers & manage Twitter webhooks.
 Public reads need no X (Twitter) developer account.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service.
-It returns the most complete X (Twitter) data as a cheap Twitter API.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -249,9 +248,9 @@ Changes to non-runtime `*.rbi` and `*.rbs` definitions are non-breaking.
 
 ## Questions
 
-### Do I need an X API developer account?
+### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik X API key.
+No. Public reads need only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
 ### Is this an X API alternative & Twitter API alternative?
