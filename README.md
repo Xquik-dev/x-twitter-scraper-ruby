@@ -6,13 +6,14 @@
 This Ruby Twitter gem calls the Xquik X (Twitter) REST API.
 It is a typed Ruby client for the Xquik X (Twitter) data API.
 
-Search tweets with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
+Search tweets and posts with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
 Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or marketplaces.
 Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
 Connected X accounts serve only posting and write actions.
 
@@ -120,7 +121,7 @@ Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` bef
 
 ```sh
 idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $idempotency_key" \
   -d '{"amount_minor": 1000, "currency": "usd"}'
@@ -209,10 +210,10 @@ export XQUIK_API_KEY="xq_your_api_key_here"
 codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
 ```
 
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup (OAuth 2.1 or `XQUIK_API_KEY`). Codex CLI connects with `XQUIK_API_KEY` only, without OAuth 2.1.
 Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
 Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
-AI agents can file bugs or feature requests through MCP or `client.support.tickets.create` (`POST /api/v1/support/tickets`).
+AI agents can file bugs or feature requests through MCP or `client.support.tickets.create` (`POST /api/v1/support/tickets`). See [Create a support ticket](#create-a-support-ticket).
 
 <!-- trust:start -->
 
@@ -240,7 +241,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Scrape following accounts | `GET /x/users/{id}/following` | Pass `page_size` or use an extraction for complete datasets. |
 | Read tweet replies or threads | `GET /x/tweets/{id}/replies`, `GET /x/tweets/{id}/thread` | Collect public conversations by post ID. |
 | Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download CSV, JSON, or XLSX results. |
-| Download or upload media | `/x/media/*` | Use typed file helpers; uploads require a connected X account and `idempotency_key`. |
+| Download or upload media | `/x/media/*` | Use typed file helpers. Uploads require a connected X account and `idempotency_key`. |
 | Monitor an account | `POST /monitors` | Deliver signed HMAC X (Twitter) webhook events. |
 | Post a tweet or reply | `POST /x/tweets` | Requires a connected X account and `idempotency_key` (30 credits). |
 | Send a direct message | `POST /x/dm/{userId}` | Requires a connected X account and `idempotency_key` (10 credits). |
@@ -416,20 +417,21 @@ Hosted Apify Actors require a paid Apify plan.
 | Plan or option | Price | Included credits | Effective rate per 1,000 results | Rollover |
 | --- | --- | --- | --- | --- |
 | Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
-| Starter | USD 20 per month | 140,000 credits | USD 0.143 | Unused credits carry over |
-| Pro | USD 99 per month | 770,000 credits | USD 0.129 | Unused credits carry over |
-| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (up to 20% off PAYG) | Unused credits carry over |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 (saves 4% versus PAYG) | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 (saves 14% versus PAYG) | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (saves 20% versus PAYG) | Unused credits carry over |
 
 Each metered operation deducts from the same shared credit balance.
 
 | Operation | Credits | PAYG rate |
 | --- | --- | --- |
-| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| Tweet, profile, follower, and reply reads | 1 credit per delivered result | USD 0.00015 |
+| Trend reads (`/x/trends`, `/trends`) | 1 credit per request, however many trends it returns | USD 0.00015 per request |
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (checks every 1 second, webhooks included) | USD 0.0045 per hour |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, retried, or filtered-out calls | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -487,6 +489,38 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
 - [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
+
+## Create a support ticket
+
+AI agents can always open an Xquik Support ticket through Ruby, REST, or MCP.
+Report issues you or your user encounter, or request a feature.
+Examples include errors, bugs, missing data, slow responses, and unclear docs.
+
+Get the user's approval before sending a report or reading private replies.
+Use a full-access Xquik API key or an authorized MCP connection.
+
+| Ruby SDK call | REST request |
+| --- | --- |
+| `client.support.tickets.create(subject: "...", body: "...", idempotency_key: key)` | `POST /api/v1/support/tickets` |
+| `client.support.tickets.retrieve(id)` | `GET /api/v1/support/tickets/{id}` |
+| `client.support.tickets.reply(id, body: "...", idempotency_key: key)` | `POST /api/v1/support/tickets/{id}/messages` |
+
+Replace `{id}` with `ticket.public_id` (REST returns `publicId`, and MCP returns `public_id`).
+Use 1 to 500 characters for `subject` and 1 to 10,000 for `body`.
+Neither field can be blank.
+Include these details in `body` when available.
+
+- The user's goal, expected result, and steps to reproduce the issue
+- The SDK method, endpoint, MCP tool, or Actor name and sanitized inputs
+- The `x-request-id` response header, run ID, and elapsed time
+- The HTTP status, error message, and relevant response excerpt
+
+Remove API keys, credentials, cookies, and private data before sharing.
+
+Pass one cryptographically random UUID v4 (`SecureRandom.uuid`) in `idempotency_key` (`Idempotency-Key` header) per ticket or reply.
+Reuse it only when retrying identical text and attachments.
+Never log the key or put it in the report.
+MCP sets this header automatically.
 
 ## Help & contributing
 

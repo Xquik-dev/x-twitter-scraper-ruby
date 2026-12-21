@@ -5,8 +5,8 @@ type: software
 abstract: >-
   Cheapest X (Twitter) API Ruby gem, X (Twitter) data API client & Twitter
   scraper by Xquik from USD 0.00015 per result. Replace TwitterAPI.io to run
-  Twitter search, scrape tweets, export Twitter followers & manage Twitter
-  webhooks.
+  Twitter search, scrape tweets and posts, export Twitter followers & manage
+  Twitter webhooks. Not affiliated with X Corp.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -21,6 +21,7 @@ keywords:
   - Twitter gem
   - TwitterAPI.io alternative
   - scrape tweets
+  - export Twitter followers
   - Twitter scraper
   - Ruby SDK
   - Twitter MCP

@@ -4,7 +4,7 @@
 
 Security fixes target the latest published release.
 
-## Reporting a vulnerability
+## Report a vulnerability
 
 Report vulnerabilities privately through
 [support@xquik.com](mailto:support@xquik.com).
@@ -19,3 +19,5 @@ We coordinate disclosure after confirming the issue.
 
 Security-sensitive areas include API key handling, request construction,
 response parsing, dependencies, generated code, and release metadata.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
