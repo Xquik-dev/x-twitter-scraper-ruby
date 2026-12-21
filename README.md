@@ -110,9 +110,9 @@ Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twi
 
 ## Guest wallets, direct MPP & remote MCP
 
-### Prepaid guest wallets
+### Prepaid guest wallets (accountless access)
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund USD 10 to USD 250 with no signup or Xquik account.
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) provide accountless access from USD 10 to USD 250 with no signup or Xquik account.
 A guest wallet covers eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
 Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
 
@@ -133,13 +133,14 @@ Store both the returned `api_key` and the creation `Idempotency-Key` in a secret
 require "securerandom"
 require "x_twitter_scraper"
 
+create_idempotency_key = SecureRandom.uuid
 anon_client = XTwitterScraper::Client.new(api_key: nil)
 checkout = anon_client.guest_wallets.create(
   amount_minor: 1000,
   currency: :usd,
-  idempotency_key: SecureRandom.uuid
+  idempotency_key: create_idempotency_key
 )
-# Store checkout.api_key and the Idempotency-Key as secrets.
+# Store checkout.api_key and create_idempotency_key as secrets.
 # Share only checkout.checkout_url with the user.
 puts(checkout.checkout_url)
 
@@ -188,7 +189,7 @@ Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USD
 Use this Ruby REST SDK in Ruby applications, Rails jobs, and CLI scripts, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
 Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
 
-Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Codex.
+For Claude Code, add this configuration to `.mcp.json`.
 
 ```json
 {
@@ -201,8 +202,16 @@ Add this configuration to `.mcp.json` for Claude Code, Cursor, Windsurf, or Code
 }
 ```
 
-Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, or authenticate with `XQUIK_API_KEY`.
-Read the [MCP guide](https://docs.xquik.com/mcp/overview), read-only docs search at `https://docs.xquik.com/mcp`, [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt).
+For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
+
+```sh
+export XQUIK_API_KEY="xq_your_api_key_here"
+codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+```
+
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
+Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
 AI agents can file bugs or feature requests through MCP or `client.support.tickets.create` (`POST /api/v1/support/tickets`).
 
 <!-- trust:start -->
@@ -435,7 +444,7 @@ Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/e
 
 ### Is this the official X API or a Twitter API alternative?
 
-Xquik is an independent X API alternative and the cheapest Twitter API and scraper.
+Xquik is an independent X API alternative and a cheap Twitter API, offering the cheapest Twitter API and scraper per unique, delivered, filter-matching result.
 This Ruby gem calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
