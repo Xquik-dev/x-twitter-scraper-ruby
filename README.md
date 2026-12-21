@@ -1,13 +1,15 @@
-# Twitter Ruby SDK, X (Twitter) API gem & Twitter scraper by Xquik
+# Twitter Ruby SDK, X (Twitter) API Gem & Twitter Scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 This Ruby Twitter gem calls the Xquik X (Twitter) REST API.
+It is a typed Ruby client for the Xquik X (Twitter) data API.
 
 Search tweets with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
+Pay-as-you-go reads cost $0.00015 per result.
 Public reads need no X (Twitter) developer account or connected X account.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
@@ -39,6 +41,7 @@ bundle add x-twitter-scraper
 
 ## Scrape tweets with the Twitter Ruby client
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Create an Xquik X (Twitter) API key in the [Xquik dashboard](https://dashboard.xquik.com/en/api-keys).
 Export that Xquik X API key as `X_TWITTER_SCRAPER_API_KEY`.
 
@@ -55,7 +58,25 @@ response = x_twitter_scraper.x.tweets.search(q: "from:elonmusk", limit: 10)
 puts(response)
 ```
 
-Next, read the [Ruby SDK guide](https://docs.xquik.com/sdks/ruby), [REST API reference](https://docs.xquik.com/api-reference/overview) or [RubyGems page](https://rubygems.org/gems/x-twitter-scraper).
+Next, read the [Ruby SDK guide](https://docs.xquik.com/sdks/ruby), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview) or [RubyGems page](https://rubygems.org/gems/x-twitter-scraper).
+
+## Guest wallet & MPP accountless access
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
+Eligible public reads cost $0.00015 per result through the Bearer flow.
+Pass the key through `bearer_token`, then check wallet status or top up.
+
+```ruby
+guest_client = XTwitterScraper::Client.new(
+  bearer_token: ENV["X_TWITTER_SCRAPER_BEARER_TOKEN"]
+)
+
+wallet = guest_client.guest_wallets.retrieve_status
+```
+
+Keep guest keys out of source code, URLs, and logs.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+Use this Ruby REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 <!-- trust:start -->
 
@@ -286,7 +307,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
@@ -294,6 +315,7 @@ Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-l
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X API & Twitter scraper](https://xquik.com).
 - [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview) and its [source](https://github.com/Xquik-dev/xquik-docs).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## Help & contributing
 
