@@ -12,14 +12,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  test:
     if: github.repository == 'Xquik-dev/x-twitter-scraper-ruby' && github.ref_type == 'tag' && github.event.deleted != true
-    environment: rubygems
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      epoch: ${{ steps.release.outputs.epoch }}
+      publish: ${{ steps.release.outputs.publish }}
     env:
       BUNDLE_FROZEN: 'true'
     steps:
@@ -57,7 +58,28 @@ jobs:
           bundle exec rake test
           bundle exec ruby scripts/audit.rb
 
+  publish:
+    needs: test
+    if: needs.test.outputs.publish == 'true'
+    environment: rubygems
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+          rubygems: '4.0.16'
+      - name: Install locked release dependencies
+        run: bundle install
       - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
-        if: steps.release.outputs.publish == 'true'
         env:
-          SOURCE_DATE_EPOCH: ${{ steps.release.outputs.epoch }}
+          SOURCE_DATE_EPOCH: ${{ needs.test.outputs.epoch }}

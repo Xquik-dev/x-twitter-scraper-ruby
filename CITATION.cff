@@ -3,9 +3,10 @@ message: Cite the Xquik X (Twitter) API Ruby gem with this metadata.
 title: Xquik X (Twitter) API Ruby Gem & Twitter Scraper
 type: software
 abstract: >-
-  X (Twitter) API Ruby gem, X (Twitter) data API client & Twitter scraper by
-  Xquik. Run Twitter search, scrape tweets, export Twitter followers & manage
-  Twitter webhooks.
+  Cheapest X (Twitter) API Ruby gem, X (Twitter) data API client & Twitter
+  scraper by Xquik from USD 0.00015 per result. Replace TwitterAPI.io to run
+  Twitter search, scrape tweets, export Twitter followers & manage Twitter
+  webhooks.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -18,8 +19,11 @@ keywords:
   - X (Twitter) data API
   - Twitter API Ruby
   - Twitter gem
+  - TwitterAPI.io alternative
   - scrape tweets
   - Twitter scraper
   - Ruby SDK
+  - Twitter MCP
+  - Guest Wallets
   - Twitter automation
   - webhooks

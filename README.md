@@ -9,8 +9,12 @@ It is a typed Ruby client for the Xquik X (Twitter) data API.
 Search tweets with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
 Monitor X (Twitter) account updates & manage Twitter webhooks.
-Pay-as-you-go reads cost $0.00015 per result.
-Public reads need no X (Twitter) developer account or connected X account.
+
+Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
+Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
+Connected X accounts serve only posting and write actions.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -60,23 +64,155 @@ puts(response)
 
 Next, read the [Ruby SDK guide](https://docs.xquik.com/sdks/ruby), [REST API reference](https://docs.xquik.com/api-reference/overview), [MCP guide](https://docs.xquik.com/mcp/overview) or [RubyGems page](https://rubygems.org/gems/x-twitter-scraper).
 
-## Guest wallet & MPP accountless access
+## Migrate from TwitterAPI.io in Ruby
 
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup.
-Eligible public reads cost $0.00015 per result through the Bearer flow.
-Pass the key through `bearer_token`, then check wallet status or top up.
+TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
+Migrate TwitterAPI.io Ruby and Rails workloads to this typed Ruby X (Twitter) API gem with the same `x-api-key` authentication model and `next_cursor` pagination.
+Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
+
+`client.x.tweets.search` accepts `limit`, while timeline and follower reads such as `client.x.users.retrieve_tweets` and `client.x.users.retrieve_followers` accept `page_size`.
+
+| Discontinued TwitterAPI.io route | Xquik Ruby SDK call | REST route |
+| --- | --- | --- |
+| `GET /twitter/tweet/advanced_search` | `client.x.tweets.search(q: q, limit: 20)` | `GET /x/tweets/search` |
+| `GET /twitter/user/info` | `client.x.users.retrieve(username)` | `GET /x/users/{id}` |
+| `GET /twitter/user/last_tweets` | `client.x.users.retrieve_tweets(username, page_size: 20)` | `GET /x/users/{id}/tweets` |
+| `GET /twitter/user/followers` | `client.x.users.retrieve_followers(username, page_size: 50)` | `GET /x/users/{id}/followers` |
+| `POST /twitter/create_tweet_v2` | `client.x.tweets.create(account: account, text: text, idempotency_key: SecureRandom.uuid)` | `POST /x/tweets` |
 
 ```ruby
+require "securerandom"
+require "x_twitter_scraper"
+
+client = XTwitterScraper::Client.new
+
+# Search tweets using q and limit.
+search_page = client.x.tweets.search(q: "from:NASA", query_type: :Latest, limit: 20)
+
+# Read timelines and followers using page_size.
+timeline = client.x.users.retrieve_tweets("NASA", page_size: 20)
+followers = client.x.users.retrieve_followers("NASA", page_size: 50)
+
+# Write actions require a connected X account and a unique UUID v4 Idempotency-Key.
+client.x.tweets.create(
+  account: "@your_connected_account",
+  text: "Hello from Xquik.",
+  idempotency_key: SecureRandom.uuid
+)
+
+puts(search_page)
+puts(timeline)
+puts(followers)
+```
+
+Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) or the [official X API migration guide](https://docs.xquik.com/alternatives/x-api).
+
+## Guest wallets, direct MPP & remote MCP
+
+### Prepaid guest wallets (accountless access)
+
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) provide accountless access from USD 10 to USD 250 with no signup or Xquik account.
+A guest wallet covers eligible public reads including `GET /x/tweets/search`, user timelines, followers, following, replies, threads, profiles, communities, lists, trends, articles, and AI analysis at USD 0.00015 per credit on top-ups.
+Confirm the amount with the user before creating a checkout. A `401` or `402` response never starts a checkout.
+
+Generate a cryptographically random UUID v4 `Idempotency-Key` with `uuidgen` before calling `POST /api/v1/guest-wallets`.
+
+```sh
+idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
+curl -sS -X POST https://xquik.com/api/v1/guest-wallets \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $idempotency_key" \
+  -d '{"amount_minor": 1000, "currency": "usd"}'
+```
+
+Or create, poll, search, and top up through the Ruby gem.
+Store both the returned `api_key` and the creation `Idempotency-Key` in a secret manager, and share only `checkout_url` with the user.
+
+```ruby
+require "securerandom"
+require "x_twitter_scraper"
+
+create_idempotency_key = SecureRandom.uuid
+anon_client = XTwitterScraper::Client.new(api_key: nil)
+checkout = anon_client.guest_wallets.create(
+  amount_minor: 1000,
+  currency: :usd,
+  idempotency_key: create_idempotency_key
+)
+# Store checkout.api_key and create_idempotency_key as secrets.
+# Share only checkout.checkout_url with the user.
+puts(checkout.checkout_url)
+
 guest_client = XTwitterScraper::Client.new(
-  bearer_token: ENV["X_TWITTER_SCRAPER_BEARER_TOKEN"]
+  api_key: ENV["X_TWITTER_SCRAPER_GUEST_KEY"]
 )
 
 wallet = guest_client.guest_wallets.retrieve_status
+if wallet.usable
+  page = guest_client.x.tweets.search(q: "from:NASA", limit: 10)
+  puts(page)
+end
+
+# Top up an existing wallet with a new UUID v4 Idempotency-Key after user confirmation.
+topup = guest_client.guest_wallets.topup(
+  amount_minor: 2500,
+  currency: :usd,
+  idempotency_key: SecureRandom.uuid
+)
+puts(topup.checkout_url)
 ```
 
-Keep guest keys out of source code, URLs, and logs.
-For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
-Use this Ruby REST SDK in application code, and add `https://xquik.com/mcp` to MCP clients per the [MCP guide](https://docs.xquik.com/mcp/overview).
+Direct REST requests also accept the guest key as `Authorization: Bearer <guest-key>`.
+Keep guest keys and creation `Idempotency-Key` values out of source code, URLs, and logs.
+No email recovery exists, and exact replay with the original `Idempotency-Key` is the only way to recover the initial key.
+
+### Direct MPP HTTP 402 (21 fixed-price GET routes)
+
+Direct [Machine Payments Protocol (MPP)](https://docs.xquik.com/mpp/machine-payments-protocol) calls pay per request over HTTP 402 with Tempo USDC (`charge` intent) and require no account or API key.
+Direct MPP covers only the 21 fixed-price `GET` routes marked with `x-payment-info` in [`https://xquik.com/openapi.json`](https://xquik.com/openapi.json).
+
+| Group | Direct MPP `GET` routes (21 total) | Price per call |
+| --- | --- | --- |
+| Tweets (3) | `/x/tweets/{id}`, `/x/tweets/{id}/translation`, `/x/tweets/{id}/embed` | USD 0.00015 |
+| Articles (1) | `/x/articles/{tweetId}` | USD 0.00075 |
+| Users, follows, and trends (4) | `/x/users/{id}`, `/x/followers/check`, `/x/trends`, `/trends` | USD 0.00015 |
+| Communities, lists, broadcasts, and Spaces (6) | `/x/communities/{id}/info`, `/x/communities/{id}/analytics`, `/x/lists/{id}`, `/x/broadcasts/{id}`, `/x/spaces/{id}`, `/x/spaces/{id}/replay` | USD 0.00015 |
+| Sports games (7) | `/x/sports/{league}/games`, `/x/sports/{league}/games/{id}`, `/x/sports/{league}/games/{id}/audience`, `/x/sports/{league}/games/{id}/box-score`, `/x/sports/{league}/games/{id}/plays`, `/x/sports/{league}/games/{id}/roster`, `/x/sports/{league}/games/{id}/player-props` | USD 0.00015 |
+
+Direct MPP HTTP 402 never covers `GET /x/tweets/search`, user timelines (`GET /x/users/{id}/tweets`), replies, followers, writes, monitors, webhooks, or extractions.
+Use a prepaid Guest Wallet or an Xquik API key for search and multi-page reads.
+Follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart) for Tempo USDC setup.
+
+### Remote MCP for AI agents
+
+Use this Ruby REST SDK in Ruby applications, Rails jobs, and CLI scripts, and connect AI agents to the remote X (Twitter) MCP server at `https://xquik.com/mcp` over Streamable HTTP.
+Code Mode exposes 4 tools (`docs`, `search`, `execute`, and `whoami`) to keep agent context small.
+
+For Claude Code, add this configuration to `.mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "xquik": {
+      "type": "http",
+      "url": "https://xquik.com/mcp"
+    }
+  }
+}
+```
+
+For Codex CLI, export `XQUIK_API_KEY` and register the remote server.
+
+```sh
+export XQUIK_API_KEY="xq_your_api_key_here"
+codex mcp add xquik --url https://xquik.com/mcp --bearer-token-env-var XQUIK_API_KEY
+```
+
+Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for Cursor and Windsurf setup.
+Use `https://xquik.com/mcp?app=claude` for Claude OAuth 2.1, `https://xquik.com/mcp?app=chatgpt` for ChatGPT OAuth 2.1, and `https://docs.xquik.com/mcp` for public docs search.
+Browse the full index at [Xquik llms.txt](https://xquik.com/llms.txt) and [docs llms.txt](https://docs.xquik.com/llms.txt).
+AI agents can file bugs or feature requests through MCP or `client.support.tickets.create` (`POST /api/v1/support/tickets`).
 
 <!-- trust:start -->
 
@@ -101,12 +237,13 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 | Search tweets without the X API | `GET /x/tweets/search` | Use keyword or advanced operator queries. |
 | Read an X (Twitter) profile timeline | `GET /x/users/{id}/tweets` | Paginate bounded results. |
 | Scrape Twitter followers | `GET /x/users/{id}/followers` | Use an extraction for complete datasets. |
-| Scrape following accounts | `GET /x/users/{id}/following` | Use an extraction for complete datasets. |
-| Read a home timeline | `GET /x/timeline` | Connect an X account first. |
-| Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download results. |
-| Download or upload media | `/x/media/*` | Use typed file helpers. |
+| Scrape following accounts | `GET /x/users/{id}/following` | Pass `page_size` or use an extraction for complete datasets. |
+| Read tweet replies or threads | `GET /x/tweets/{id}/replies`, `GET /x/tweets/{id}/thread` | Collect public conversations by post ID. |
+| Export large X (Twitter) datasets | `POST /extractions` | Poll status, then download CSV, JSON, or XLSX results. |
+| Download or upload media | `/x/media/*` | Use typed file helpers; uploads require a connected X account and `idempotency_key`. |
 | Monitor an account | `POST /monitors` | Deliver signed HMAC X (Twitter) webhook events. |
-| Post a tweet or reply | `POST /x/tweets` | Confirm the account and payload. |
+| Post a tweet or reply | `POST /x/tweets` | Requires a connected X account and `idempotency_key` (30 credits). |
+| Send a direct message | `POST /x/dm/{userId}` | Requires a connected X account and `idempotency_key` (10 credits). |
 
 ## Usage
 
@@ -269,29 +406,57 @@ This package follows [SemVer](https://semver.org/spec/v2.0.0.html). Version `0` 
 
 Changes to non-runtime `*.rbi` and `*.rbs` definitions are non-breaking.
 
+## Pricing & plans
+
+Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Empty searches, failed calls, retries, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
+Hosted Apify Actors require a paid Apify plan.
+
+| Plan or option | Price | Included credits | Effective rate per 1,000 results | Rollover |
+| --- | --- | --- | --- | --- |
+| Pay-as-you-go top-up | From USD 10 | 66,666 credits per USD 10 | USD 0.15 (USD 0.00015 per credit) | Credits never expire |
+| Starter | USD 20 per month | 140,000 credits | USD 0.143 | Unused credits carry over |
+| Pro | USD 99 per month | 770,000 credits | USD 0.129 | Unused credits carry over |
+| Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.119 (up to 20% off PAYG) | Unused credits carry over |
+
+Each metered operation deducts from the same shared credit balance.
+
+| Operation | Credits | PAYG rate |
+| --- | --- | --- |
+| Tweet, profile, follower, reply, and trend reads | 1 credit per delivered result | USD 0.00015 |
+| AI post analysis | 2 credits per analyzed post | USD 0.00030 |
+| X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
+| Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
+| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or post monitor | 30 credits per active monitor-hour (checks every 1 second, webhooks included) | USD 0.0045 per hour |
+| Empty, failed, retried, or filtered-out calls | 0 credits | Free |
+
+Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
+
 ## Questions
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key and no connected X account.
-Writes and private reads need a connected X (Twitter) account.
-Private reads include bookmarks, notifications, home timeline & DM history.
+No. Public reads and search run on Xquik's own infrastructure and need only an Xquik API key or prepaid guest wallet.
+Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, media uploads, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
 ### Is this the official X API or a Twitter API alternative?
 
-Xquik is an independent X API alternative and cheap Twitter API.
-This Ruby gem calls the Xquik REST API with pay-per-use Twitter API pricing.
+Xquik is an independent X API alternative and a cheap Twitter API, offering the cheapest Twitter API and scraper per unique, delivered, filter-matching result.
+This Ruby gem calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
-Xquik charges only for delivered, unique, filter-matching results.
-Monthly plans start from $20, with up to 20% volume discounts.
-X (Twitter) API pay-as-you-go top-ups start from a $10 minimum.
-Most reads cost 1 credit, or $0.00015 on top-ups.
-Articles cost 5 credits, and analyzed posts cost 2 credits.
-Active monitors cost 30 credits per active monitor-hour.
-X sign-in costs 10 credits.
+Xquik is the cheapest X (Twitter) API option and charges only for delivered, unique, filter-matching results.
+X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result (USD 0.15 per 1,000).
+Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1,670,000 credits).
+Business saves up to 20% over PAYG, and unused monthly credits carry over.
+Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour.
+X Articles cost 5 credits, analyzed posts cost 2 credits, and X sign-in for writes costs 10 credits when needed.
+Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
+Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or [billing](https://dashboard.xquik.com/en/billing).
 
 ### What are the X (Twitter) API rate limits?
@@ -299,8 +464,14 @@ Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com
 Xquik enforces 3 standard X (Twitter) API rate limit windows per user.
 Reads allow 500 requests per second.
 Xquik changes allow 6,000 requests per 60 seconds.
-Connected X (Twitter) actions allow 120 requests per 60 seconds.
+Connected X (Twitter) write actions allow 120 requests per 60 seconds.
 Read the [X (Twitter) API rate limit guide](https://docs.xquik.com/guides/rate-limits) for 429 recovery.
+
+### Can I migrate from TwitterAPI.io?
+
+Yes. TwitterAPI.io permanently shut down on 2026-12-19 and returns HTTP `410` (`service_discontinued`).
+Switch to `client.x.tweets.search` with `limit` for tweet search and `client.x.users.retrieve_tweets` or `client.x.users.retrieve_followers` with `page_size` for timelines and followers.
+Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## More Xquik tools
 
