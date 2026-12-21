@@ -253,9 +253,9 @@ Changes to non-runtime `*.rbi` and `*.rbs` definitions are non-breaking.
 No. Public reads need only an Xquik API key.
 Private reads & account actions need a connected X (Twitter) account.
 
-### Is this an X API alternative & Twitter API alternative?
+### Is this the official X API or a Twitter API alternative?
 
-Yes. Xquik is an independent X API alternative and cheap Twitter API.
+Xquik is an independent X API alternative and cheap Twitter API.
 This Ruby gem calls the Xquik REST API with pay-per-use Twitter API pricing.
 
 ## More Xquik tools
