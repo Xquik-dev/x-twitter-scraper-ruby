@@ -12,6 +12,8 @@ module XTwitterScraper
       Variants =
         T.type_alias do
           T.any(
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult,
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult,
             XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult,
             XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult,
             XTwitterScraper::Models::ComposeCreateResponse::ComposeScoreResult
@@ -696,6 +698,522 @@ module XTwitterScraper
           end
           def to_hash
           end
+        end
+      end
+
+      class ComposeWritingResult < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult,
+              XTwitterScraper::Internal::AnyHash
+            )
+          end
+
+        sig do
+          returns(
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+          )
+        end
+        attr_reader :step
+
+        sig do
+          params(
+            step:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::OrSymbol
+          ).void
+        end
+        attr_writer :step
+
+        sig { returns(T::Boolean) }
+        attr_accessor :generated
+
+        sig { returns(Integer) }
+        attr_accessor :credits_charged
+
+        # Scores before the rewrite, for the humanize step.
+        sig do
+          returns(
+            T.nilable(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores
+            )
+          )
+        end
+        attr_reader :before
+
+        sig do
+          params(
+            before:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores::OrHash
+          ).void
+        end
+        attr_writer :before
+
+        # Verified posts in reading order. An empty list costs nothing.
+        sig do
+          returns(
+            T::Array[
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft
+            ]
+          )
+        end
+        attr_reader :drafts
+
+        sig do
+          params(
+            drafts:
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::OrHash
+              ]
+          ).void
+        end
+        attr_writer :drafts
+
+        sig do
+          returns(
+            T.nilable(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+          )
+        end
+        attr_reader :fallback_reason
+
+        sig do
+          params(
+            fallback_reason:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::OrSymbol
+          ).void
+        end
+        attr_writer :fallback_reason
+
+        sig do
+          params(
+            step:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::OrSymbol,
+            generated: T::Boolean,
+            credits_charged: Integer,
+            drafts:
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::OrHash
+              ],
+            before:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores::OrHash,
+            fallback_reason:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::OrSymbol
+          ).returns(T.attached_class)
+        end
+        def self.new(
+          step:,
+          generated:,
+          credits_charged:,
+          # Verified posts in reading order. An empty list costs nothing.
+          drafts:,
+          # Scores before the rewrite, for the humanize step.
+          before: nil,
+          fallback_reason: nil
+        )
+        end
+
+        sig do
+          override.returns(
+            {
+              step:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol,
+              generated: T::Boolean,
+              credits_charged: Integer,
+              before:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores,
+              drafts:
+                T::Array[
+                  XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft
+                ],
+              fallback_reason:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            }
+          )
+        end
+        def to_hash
+        end
+
+        module Step
+          extend XTwitterScraper::Internal::Type::Enum
+
+          TaggedSymbol =
+            T.type_alias do
+              T.all(
+                Symbol,
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step
+              )
+            end
+          OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+          REPLY =
+            T.let(
+              :reply,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+            )
+          QUOTE =
+            T.let(
+              :quote,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+            )
+          HUMANIZE =
+            T.let(
+              :humanize,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+            )
+          THREAD =
+            T.let(
+              :thread,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+            )
+          HOOKS =
+            T.let(
+              :hooks,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+            )
+
+          sig do
+            override.returns(
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step::TaggedSymbol
+              ]
+            )
+          end
+          def self.values
+          end
+        end
+
+        module FallbackReason
+          extend XTwitterScraper::Internal::Type::Enum
+
+          TaggedSymbol =
+            T.type_alias do
+              T.all(
+                Symbol,
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason
+              )
+            end
+          OrSymbol = T.type_alias { T.any(Symbol, String) }
+
+          UNCONFIGURED =
+            T.let(
+              :unconfigured,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+          INFERENCE_UNAVAILABLE =
+            T.let(
+              :inference_unavailable,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+          DETECTOR_UNAVAILABLE =
+            T.let(
+              :detector_unavailable,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+          VOICE_GATE_UNAVAILABLE =
+            T.let(
+              :voice_gate_unavailable,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+          ALL_CANDIDATES_REJECTED =
+            T.let(
+              :all_candidates_rejected,
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+            )
+
+          sig do
+            override.returns(
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason::TaggedSymbol
+              ]
+            )
+          end
+          def self.values
+          end
+        end
+      end
+
+      class ComposeGenerationResult < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult,
+              XTwitterScraper::Internal::AnyHash
+            )
+          end
+
+        sig { returns(T::Boolean) }
+        attr_accessor :generated
+
+        sig { returns(Integer) }
+        attr_accessor :credits_charged
+
+        sig do
+          returns(
+            T::Array[
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft
+            ]
+          )
+        end
+        attr_reader :drafts
+
+        sig do
+          params(
+            drafts:
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::OrHash
+              ]
+          ).void
+        end
+        attr_writer :drafts
+
+        sig { returns(String) }
+        attr_accessor :next_step
+
+        sig { returns(T.nilable(String)) }
+        attr_reader :fallback_reason
+
+        sig { params(fallback_reason: String).void }
+        attr_writer :fallback_reason
+
+        sig do
+          params(
+            generated: T::Boolean,
+            credits_charged: Integer,
+            drafts:
+              T::Array[
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::OrHash
+              ],
+            next_step: String,
+            fallback_reason: String
+          ).returns(T.attached_class)
+        end
+        def self.new(
+          generated:,
+          credits_charged:,
+          drafts:,
+          next_step:,
+          fallback_reason: nil
+        )
+        end
+
+        sig do
+          override.returns(
+            {
+              generated: T::Boolean,
+              credits_charged: Integer,
+              drafts:
+                T::Array[
+                  XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft
+                ],
+              next_step: String,
+              fallback_reason: String
+            }
+          )
+        end
+        def to_hash
+        end
+      end
+
+      class ComposeVerifiedDraft < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft,
+              XTwitterScraper::Internal::AnyHash
+            )
+          end
+
+        sig { returns(String) }
+        attr_accessor :text
+
+        sig do
+          returns(
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate
+          )
+        end
+        attr_reader :voice_gate
+
+        sig do
+          params(
+            voice_gate:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate::OrHash
+          ).void
+        end
+        attr_writer :voice_gate
+
+        # Combined score for the verified draft, from 55 to 100.
+        sig { returns(Float) }
+        attr_accessor :human_score
+
+        # Each detector gives a score out of 100.
+        sig do
+          returns(
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+          )
+        end
+        attr_reader :detector_scores
+
+        sig do
+          params(
+            detector_scores:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores::OrHash
+          ).void
+        end
+        attr_writer :detector_scores
+
+        sig do
+          params(
+            text: String,
+            voice_gate:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate::OrHash,
+            human_score: Float,
+            detector_scores:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores::OrHash
+          ).returns(T.attached_class)
+        end
+        def self.new(
+          text:,
+          voice_gate:,
+          # Combined score for the verified draft, from 55 to 100.
+          human_score:,
+          # Each detector gives a score out of 100.
+          detector_scores:
+        )
+        end
+
+        sig do
+          override.returns(
+            {
+              text: String,
+              voice_gate:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate,
+              human_score: Float,
+              detector_scores:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+            }
+          )
+        end
+        def to_hash
+        end
+
+        class VoiceGate < XTwitterScraper::Internal::Type::BaseModel
+          OrHash =
+            T.type_alias do
+              T.any(
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate,
+                XTwitterScraper::Internal::AnyHash
+              )
+            end
+
+          sig { returns(T::Boolean) }
+          attr_accessor :passed
+
+          sig { returns(Float) }
+          attr_accessor :score
+
+          sig do
+            params(passed: T::Boolean, score: Float).returns(T.attached_class)
+          end
+          def self.new(passed:, score:)
+          end
+
+          sig { override.returns({ passed: T::Boolean, score: Float }) }
+          def to_hash
+          end
+        end
+      end
+
+      class ComposeOriginalScores < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores,
+              XTwitterScraper::Internal::AnyHash
+            )
+          end
+
+        # Combined detector score out of 100.
+        sig { returns(Float) }
+        attr_accessor :human_score
+
+        # Each detector gives a score out of 100.
+        sig do
+          returns(
+            XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+          )
+        end
+        attr_reader :detector_scores
+
+        sig do
+          params(
+            detector_scores:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores::OrHash
+          ).void
+        end
+        attr_writer :detector_scores
+
+        sig do
+          params(
+            human_score: Float,
+            detector_scores:
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores::OrHash
+          ).returns(T.attached_class)
+        end
+        def self.new(
+          # Combined detector score out of 100.
+          human_score:,
+          # Each detector gives a score out of 100.
+          detector_scores:
+        )
+        end
+
+        sig do
+          override.returns(
+            {
+              human_score: Float,
+              detector_scores:
+                XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+            }
+          )
+        end
+        def to_hash
+        end
+      end
+
+      class ComposeDetectorScores < XTwitterScraper::Internal::Type::BaseModel
+        OrHash =
+          T.type_alias do
+            T.any(
+              XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores,
+              XTwitterScraper::Internal::AnyHash
+            )
+          end
+
+        sig { returns(Float) }
+        attr_accessor :deberta
+
+        sig { returns(Float) }
+        attr_accessor :modernbert
+
+        sig { returns(Float) }
+        attr_accessor :roberta
+
+        sig do
+          params(deberta: Float, modernbert: Float, roberta: Float).returns(
+            T.attached_class
+          )
+        end
+        def self.new(deberta:, modernbert:, roberta:)
+        end
+
+        sig do
+          override.returns(
+            { deberta: Float, modernbert: Float, roberta: Float }
+          )
+        end
+        def to_hash
         end
       end
 

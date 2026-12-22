@@ -5,7 +5,9 @@
 module XTwitterScraper
   module Models
     type compose_create_response =
-      XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult
+      XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult
+      | XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult
+      | XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult
       | XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult
       | XTwitterScraper::Models::ComposeCreateResponse::ComposeScoreResult
 
@@ -321,6 +323,213 @@ module XTwitterScraper
 
           def to_hash: -> { factor: String, passed: bool, suggestion: String }
         end
+      end
+
+      type compose_writing_result =
+        {
+          step: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::step,
+          generated: bool,
+          credits_charged: Integer,
+          before: XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          fallback_reason: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason
+        }
+
+      class ComposeWritingResult < XTwitterScraper::Internal::Type::BaseModel
+        attr_accessor step: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::step
+
+        attr_accessor generated: bool
+
+        attr_accessor credits_charged: Integer
+
+        attr_reader before: XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores?
+
+        def before=: (
+          XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores
+        ) -> XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores
+
+        attr_accessor drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft]
+
+        attr_reader fallback_reason: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason?
+
+        def fallback_reason=: (
+          XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason
+        ) -> XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason
+
+        def initialize: (
+          step: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::step,
+          generated: bool,
+          credits_charged: Integer,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          ?before: XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores,
+          ?fallback_reason: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason
+        ) -> void
+
+        def to_hash: -> {
+          step: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::step,
+          generated: bool,
+          credits_charged: Integer,
+          before: XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          fallback_reason: XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason
+        }
+
+        type step = :reply | :quote | :humanize | :thread | :hooks
+
+        module Step
+          extend XTwitterScraper::Internal::Type::Enum
+
+          REPLY: :reply
+          QUOTE: :quote
+          HUMANIZE: :humanize
+          THREAD: :thread
+          HOOKS: :hooks
+
+          def self?.values: -> ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::step]
+        end
+
+        type fallback_reason =
+          :unconfigured
+          | :inference_unavailable
+          | :detector_unavailable
+          | :voice_gate_unavailable
+          | :all_candidates_rejected
+
+        module FallbackReason
+          extend XTwitterScraper::Internal::Type::Enum
+
+          UNCONFIGURED: :unconfigured
+          INFERENCE_UNAVAILABLE: :inference_unavailable
+          DETECTOR_UNAVAILABLE: :detector_unavailable
+          VOICE_GATE_UNAVAILABLE: :voice_gate_unavailable
+          ALL_CANDIDATES_REJECTED: :all_candidates_rejected
+
+          def self?.values: -> ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::fallback_reason]
+        end
+      end
+
+      type compose_generation_result =
+        {
+          generated: bool,
+          credits_charged: Integer,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          next_step: String,
+          fallback_reason: String
+        }
+
+      class ComposeGenerationResult < XTwitterScraper::Internal::Type::BaseModel
+        attr_accessor generated: bool
+
+        attr_accessor credits_charged: Integer
+
+        attr_accessor drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft]
+
+        attr_accessor next_step: String
+
+        attr_reader fallback_reason: String?
+
+        def fallback_reason=: (String) -> String
+
+        def initialize: (
+          generated: bool,
+          credits_charged: Integer,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          next_step: String,
+          ?fallback_reason: String
+        ) -> void
+
+        def to_hash: -> {
+          generated: bool,
+          credits_charged: Integer,
+          drafts: ::Array[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft],
+          next_step: String,
+          fallback_reason: String
+        }
+      end
+
+      type compose_verified_draft =
+        {
+          text: String,
+          voice_gate: XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate,
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        }
+
+      class ComposeVerifiedDraft < XTwitterScraper::Internal::Type::BaseModel
+        attr_accessor text: String
+
+        attr_accessor voice_gate: XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate
+
+        attr_accessor human_score: Float
+
+        attr_accessor detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+
+        def initialize: (
+          text: String,
+          voice_gate: XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate,
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        ) -> void
+
+        def to_hash: -> {
+          text: String,
+          voice_gate: XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate,
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        }
+
+        type voice_gate = { passed: bool, score: Float }
+
+        class VoiceGate < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor passed: bool
+
+          attr_accessor score: Float
+
+          def initialize: (passed: bool, score: Float) -> void
+
+          def to_hash: -> { passed: bool, score: Float }
+        end
+      end
+
+      type compose_original_scores =
+        {
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        }
+
+      class ComposeOriginalScores < XTwitterScraper::Internal::Type::BaseModel
+        attr_accessor human_score: Float
+
+        attr_accessor detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+
+        def initialize: (
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        ) -> void
+
+        def to_hash: -> {
+          human_score: Float,
+          detector_scores: XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores
+        }
+      end
+
+      type compose_detector_scores =
+        { deberta: Float, modernbert: Float, roberta: Float }
+
+      class ComposeDetectorScores < XTwitterScraper::Internal::Type::BaseModel
+        attr_accessor deberta: Float
+
+        attr_accessor modernbert: Float
+
+        attr_accessor roberta: Float
+
+        def initialize: (
+          deberta: Float,
+          modernbert: Float,
+          roberta: Float
+        ) -> void
+
+        def to_hash: -> { deberta: Float, modernbert: Float, roberta: Float }
       end
 
       def self?.variants: -> ::Array[XTwitterScraper::Models::compose_create_response]

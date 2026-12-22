@@ -28,6 +28,12 @@ module XTwitterScraper
         XTwitterScraper::ComposeCreateParams::Body::ComposePrepareRequest
         | XTwitterScraper::ComposeCreateParams::Body::ComposeRefineRequest
         | XTwitterScraper::ComposeCreateParams::Body::ComposeScoreRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeGenerateRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeTargetTextRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeTargetIdRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeHumanizeRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeThreadRequest
+        | XTwitterScraper::ComposeCreateParams::Body::ComposeHooksRequest
 
       module Body
         extend XTwitterScraper::Internal::Type::Union
@@ -37,7 +43,9 @@ module XTwitterScraper
             step: :compose,
             topic: String,
             goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposePrepareRequest::goal,
-            style_username: String
+            style_username: String,
+            candidate_count: Integer,
+            generate: bool
           }
 
         class ComposePrepareRequest < XTwitterScraper::Internal::Type::BaseModel
@@ -55,10 +63,20 @@ module XTwitterScraper
 
           def style_username=: (String) -> String
 
+          attr_reader candidate_count: Integer?
+
+          def candidate_count=: (Integer) -> Integer
+
+          attr_reader generate: bool?
+
+          def generate=: (bool) -> bool
+
           def initialize: (
             topic: String,
             ?goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposePrepareRequest::goal,
             ?style_username: String,
+            ?candidate_count: Integer,
+            ?generate: bool,
             ?step: :compose
           ) -> void
 
@@ -66,7 +84,9 @@ module XTwitterScraper
             step: :compose,
             topic: String,
             goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposePrepareRequest::goal,
-            style_username: String
+            style_username: String,
+            candidate_count: Integer,
+            generate: bool
           }
 
           type goal = :engagement | :followers | :authority | :conversation
@@ -91,7 +111,9 @@ module XTwitterScraper
             topic: String,
             additional_context: String,
             call_to_action: String,
-            media_type: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type
+            media_type: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type,
+            candidate_count: Integer,
+            generate: bool
           }
 
         class ComposeRefineRequest < XTwitterScraper::Internal::Type::BaseModel
@@ -117,6 +139,14 @@ module XTwitterScraper
             XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type
           ) -> XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type
 
+          attr_reader candidate_count: Integer?
+
+          def candidate_count=: (Integer) -> Integer
+
+          attr_reader generate: bool?
+
+          def generate=: (bool) -> bool
+
           def initialize: (
             goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::goal,
             tone: String,
@@ -124,6 +154,8 @@ module XTwitterScraper
             ?additional_context: String,
             ?call_to_action: String,
             ?media_type: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type,
+            ?candidate_count: Integer,
+            ?generate: bool,
             ?step: :refine
           ) -> void
 
@@ -134,7 +166,9 @@ module XTwitterScraper
             topic: String,
             additional_context: String,
             call_to_action: String,
-            media_type: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type
+            media_type: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeRefineRequest::media_type,
+            candidate_count: Integer,
+            generate: bool
           }
 
           type goal = :engagement | :followers | :authority | :conversation
@@ -191,6 +225,315 @@ module XTwitterScraper
             step: :score,
             has_link: bool,
             has_media: bool
+          }
+        end
+
+        type compose_generate_request =
+          {
+            topic: String,
+            candidate_count: Integer,
+            goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal,
+            style_username: String,
+            step: :generate
+          }
+
+        class ComposeGenerateRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor topic: String
+
+          attr_reader candidate_count: Integer?
+
+          def candidate_count=: (Integer) -> Integer
+
+          attr_reader goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal?
+
+          def goal=: (
+            XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal
+          ) -> XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_accessor step: :generate
+
+          def initialize: (
+            topic: String,
+            ?candidate_count: Integer,
+            ?goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal,
+            ?style_username: String,
+            ?step: :generate
+          ) -> void
+
+          def to_hash: -> {
+            topic: String,
+            candidate_count: Integer,
+            goal: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal,
+            style_username: String,
+            step: :generate
+          }
+
+          type goal = :engagement | :followers | :authority | :conversation
+
+          module Goal
+            extend XTwitterScraper::Internal::Type::Enum
+
+            ENGAGEMENT: :engagement
+            FOLLOWERS: :followers
+            AUTHORITY: :authority
+            CONVERSATION: :conversation
+
+            def self?.values: -> ::Array[XTwitterScraper::Models::ComposeCreateParams::Body::ComposeGenerateRequest::goal]
+          end
+        end
+
+        type compose_target_text_request =
+          {
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetTextRequest::step,
+            target_text: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+        class ComposeTargetTextRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetTextRequest::step
+
+          attr_accessor target_text: String
+
+          attr_reader additional_context: String?
+
+          def additional_context=: (String) -> String
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_reader tone: String?
+
+          def tone=: (String) -> String
+
+          def initialize: (
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetTextRequest::step,
+            target_text: String,
+            ?additional_context: String,
+            ?style_username: String,
+            ?tone: String
+          ) -> void
+
+          def to_hash: -> {
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetTextRequest::step,
+            target_text: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+          type step = :reply | :quote
+
+          module Step
+            extend XTwitterScraper::Internal::Type::Enum
+
+            REPLY: :reply
+            QUOTE: :quote
+
+            def self?.values: -> ::Array[XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetTextRequest::step]
+          end
+        end
+
+        type compose_target_id_request =
+          {
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetIdRequest::step,
+            tweet_id: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+        class ComposeTargetIdRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetIdRequest::step
+
+          attr_accessor tweet_id: String
+
+          attr_reader additional_context: String?
+
+          def additional_context=: (String) -> String
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_reader tone: String?
+
+          def tone=: (String) -> String
+
+          def initialize: (
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetIdRequest::step,
+            tweet_id: String,
+            ?additional_context: String,
+            ?style_username: String,
+            ?tone: String
+          ) -> void
+
+          def to_hash: -> {
+            step: XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetIdRequest::step,
+            tweet_id: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+          type step = :reply | :quote
+
+          module Step
+            extend XTwitterScraper::Internal::Type::Enum
+
+            REPLY: :reply
+            QUOTE: :quote
+
+            def self?.values: -> ::Array[XTwitterScraper::Models::ComposeCreateParams::Body::ComposeTargetIdRequest::step]
+          end
+        end
+
+        type compose_humanize_request =
+          {
+            step: :humanize,
+            draft: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+        class ComposeHumanizeRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor step: :humanize
+
+          attr_accessor draft: String
+
+          attr_reader additional_context: String?
+
+          def additional_context=: (String) -> String
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_reader tone: String?
+
+          def tone=: (String) -> String
+
+          def initialize: (
+            draft: String,
+            ?additional_context: String,
+            ?style_username: String,
+            ?tone: String,
+            ?step: :humanize
+          ) -> void
+
+          def to_hash: -> {
+            step: :humanize,
+            draft: String,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+        end
+
+        type compose_thread_request =
+          {
+            step: :thread,
+            topic: String,
+            count: Integer,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+        class ComposeThreadRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor step: :thread
+
+          attr_accessor topic: String
+
+          attr_reader count: Integer?
+
+          def count=: (Integer) -> Integer
+
+          attr_reader additional_context: String?
+
+          def additional_context=: (String) -> String
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_reader tone: String?
+
+          def tone=: (String) -> String
+
+          def initialize: (
+            topic: String,
+            ?count: Integer,
+            ?additional_context: String,
+            ?style_username: String,
+            ?tone: String,
+            ?step: :thread
+          ) -> void
+
+          def to_hash: -> {
+            step: :thread,
+            topic: String,
+            count: Integer,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+        end
+
+        type compose_hooks_request =
+          {
+            step: :hooks,
+            topic: String,
+            count: Integer,
+            additional_context: String,
+            style_username: String,
+            tone: String
+          }
+
+        class ComposeHooksRequest < XTwitterScraper::Internal::Type::BaseModel
+          attr_accessor step: :hooks
+
+          attr_accessor topic: String
+
+          attr_reader count: Integer?
+
+          def count=: (Integer) -> Integer
+
+          attr_reader additional_context: String?
+
+          def additional_context=: (String) -> String
+
+          attr_reader style_username: String?
+
+          def style_username=: (String) -> String
+
+          attr_reader tone: String?
+
+          def tone=: (String) -> String
+
+          def initialize: (
+            topic: String,
+            ?count: Integer,
+            ?additional_context: String,
+            ?style_username: String,
+            ?tone: String,
+            ?step: :hooks
+          ) -> void
+
+          def to_hash: -> {
+            step: :hooks,
+            topic: String,
+            count: Integer,
+            additional_context: String,
+            style_username: String,
+            tone: String
           }
         end
 
