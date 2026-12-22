@@ -104,8 +104,9 @@ module XTwitterScraper
             end
 
             if XTwitterScraper::Internal::Util.uri_origin(url) != XTwitterScraper::Internal::Util.uri_origin(location)
-              drop = %w[authorization cookie host proxy-authorization]
-              request = {**request, headers: request.fetch(:headers).except(*drop)}
+              drop = %w[authorization cookie host idempotency-key proxy-authorization x-api-key]
+              kept = request.fetch(:headers).reject { |name, _| drop.include?(name.to_s.downcase) }
+              request = {**request, headers: kept}
             end
 
             request

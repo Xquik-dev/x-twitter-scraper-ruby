@@ -355,6 +355,44 @@ class XTwitterScraperTest < Minitest::Test
     end
   end
 
+  def test_client_redirect_origin_headers
+    origin_headers = {
+      "authorization" => "Bearer xyz",
+      "cookie" => "session=test",
+      "idempotency-key" => "test-idempotency-key",
+      "proxy-authorization" => "Basic dGVzdA==",
+      "x-api-key" => "My API Key"
+    }
+    [301, 302, 303, 307, 308].each do |status|
+      WebMock.reset!
+      sent = []
+      record = lambda do |location|
+        lambda do |request|
+          sent << request.headers.transform_keys(&:downcase)
+          {status: location ? status : 200, headers: {"location" => location}.compact}
+        end
+      end
+      stub_request(:get, "http://localhost/account").to_return(record.call("/next"))
+      stub_request(:get, "http://localhost/next").to_return(record.call("http://localhost:8080/content"))
+      stub_request(:get, "http://localhost:8080/content").to_return(record.call("http://localhost/back"))
+      stub_request(:get, "http://localhost/back").to_return(record.call(nil))
+
+      x_twitter_scraper = XTwitterScraper::Client.new(base_url: "http://localhost", api_key: "My API Key")
+      x_twitter_scraper.request(
+        method: :get,
+        path: "account",
+        options: {extra_headers: origin_headers.except("x-api-key")}
+      )
+
+      assert_equal(4, sent.length)
+      sent.first(2).each { |headers| assert_equal(origin_headers, headers.slice(*origin_headers.keys)) }
+      sent.last(2).each do |headers|
+        assert_empty(headers.slice(*origin_headers.keys))
+        assert_equal("ruby", headers.fetch("x-xquik-sdk"))
+      end
+    end
+  end
+
   def test_default_headers
     stub_request(:get, "http://localhost/account").to_return_json(status: 200, body: {})
 

@@ -12,6 +12,10 @@
 - Every page read's response reads `next_step`, which says how to get the next page. A last page leaves it out, so it reads `nil`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
 - `Error` reads `next_step`, which says what to do next, and `Error::Error::LegacyErrorCode` and `Error::Error::StructuredError::Code` list `:invalid_language`, `:invalid_league`, `:invalid_game_id`, `:unsupported_league` and `:game_not_found`.
 
+### Security
+
+- Cross-origin redirects now remove `x-api-key` and `idempotency-key` alongside `authorization`, `cookie`, `host`, and `proxy-authorization`. Header matching ignores letter case and handles both string and symbol keys. Those headers stay removed on every later hop, including redirects back to the original origin.
+
 ## 0.13.0 (2026-11-24)
 
 [Full changelog from v0.12.0 to v0.13.0](https://github.com/Xquik-dev/x-twitter-scraper-ruby/compare/v0.12.0...v0.13.0)
