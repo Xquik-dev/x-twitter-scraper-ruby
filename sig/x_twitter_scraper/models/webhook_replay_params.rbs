@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Xquik contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+module XTwitterScraper
+  module Models
+    type webhook_replay_params =
+      {
+        id: String,
+        from: XTwitterScraper::Models::WebhookReplayParams::from,
+        to: XTwitterScraper::Models::WebhookReplayParams::to,
+        status: XTwitterScraper::Models::WebhookReplayParams::status,
+        event_types: ::Array[XTwitterScraper::Models::stream_event_type]
+      }
+      & XTwitterScraper::Internal::Type::request_parameters
+
+    class WebhookReplayParams < XTwitterScraper::Internal::Type::BaseModel
+      extend XTwitterScraper::Internal::Type::RequestParameters::Converter
+      include XTwitterScraper::Internal::Type::RequestParameters
+
+      attr_accessor id: String
+
+      attr_accessor from: XTwitterScraper::Models::WebhookReplayParams::from
+
+      attr_accessor to: XTwitterScraper::Models::WebhookReplayParams::to
+
+      attr_accessor status: XTwitterScraper::Models::WebhookReplayParams::status
+
+      attr_reader event_types: ::Array[XTwitterScraper::Models::stream_event_type]?
+
+      def event_types=: (
+        ::Array[XTwitterScraper::Models::stream_event_type]
+      ) -> ::Array[XTwitterScraper::Models::stream_event_type]
+
+      def initialize: (
+        id: String,
+        from: XTwitterScraper::Models::WebhookReplayParams::from,
+        to: XTwitterScraper::Models::WebhookReplayParams::to,
+        status: XTwitterScraper::Models::WebhookReplayParams::status,
+        ?event_types: ::Array[XTwitterScraper::Models::stream_event_type],
+        ?request_options: XTwitterScraper::request_opts
+      ) -> void
+
+      def to_hash: -> {
+        id: String,
+        from: XTwitterScraper::Models::WebhookReplayParams::from,
+        to: XTwitterScraper::Models::WebhookReplayParams::to,
+        status: XTwitterScraper::Models::WebhookReplayParams::status,
+        event_types: ::Array[XTwitterScraper::Models::stream_event_type],
+        request_options: XTwitterScraper::RequestOptions
+      }
+
+      type from = String | Time
+
+      module From
+        extend XTwitterScraper::Internal::Type::Union
+
+        def self?.variants: -> ::Array[XTwitterScraper::Models::WebhookReplayParams::from]
+      end
+
+      type to = String | Time
+
+      module To
+        extend XTwitterScraper::Internal::Type::Union
+
+        def self?.variants: -> ::Array[XTwitterScraper::Models::WebhookReplayParams::to]
+      end
+
+      type status = :exhausted | :delivered | :all
+
+      module Status
+        extend XTwitterScraper::Internal::Type::Enum
+
+        EXHAUSTED: :exhausted
+        DELIVERED: :delivered
+        ALL: :all
+
+        def self?.values: -> ::Array[XTwitterScraper::Models::WebhookReplayParams::status]
+      end
+    end
+  end
+end

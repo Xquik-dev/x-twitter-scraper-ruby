@@ -16,10 +16,29 @@ module XTwitterScraper
         #   @return [Array<XTwitterScraper::Models::X::TweetListResponse::Skipped>, nil]
         optional :skipped, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::X::TweetListResponse::Skipped] }
 
-        # @!method initialize(skipped: nil)
+        # @!attribute failed_ids
+        #   Requested post IDs that failed to load, in request order. They cost nothing.
+        #   Retry them. Absent when every post loaded.
+        #
+        #   @return [Array<String>, nil]
+        optional :failed_ids, XTwitterScraper::Internal::Type::ArrayOf[String]
+
+        # @!attribute unprocessed_ids
+        #   Requested post IDs skipped because your credits ran out, in request order. They
+        #   cost nothing. Retry them after adding credits. Absent when your credits covered
+        #   every post.
+        #
+        #   @return [Array<String>, nil]
+        optional :unprocessed_ids, XTwitterScraper::Internal::Type::ArrayOf[String]
+
+        # @!method initialize(skipped: nil, failed_ids: nil, unprocessed_ids: nil)
         #   Requested tweets in request order.
         #
         #   @param skipped [Array<XTwitterScraper::Models::X::TweetListResponse::Skipped>] Each `ids` entry that names no post, with why. Absent when every entry names a
+        #
+        #   @param failed_ids [Array<String>] Requested post IDs that failed to load, in request order. They cost nothing. Retry them. Absent when every post loaded.
+        #
+        #   @param unprocessed_ids [Array<String>] Requested post IDs skipped because your credits ran out, in request order. They cost nothing. Retry them after adding credits. Absent when your credits covered every post.
 
         class Skipped < XTwitterScraper::Internal::Type::BaseModel
           # @!attribute entry

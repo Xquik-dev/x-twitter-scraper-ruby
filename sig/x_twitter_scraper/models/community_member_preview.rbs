@@ -5,7 +5,12 @@
 module XTwitterScraper
   module Models
     type community_member_preview =
-      { id: String, profile_picture: String, profile_picture_original: String }
+      {
+        id: String,
+        profile_picture: String,
+        profile_picture_original: String,
+        username: String
+      }
 
     class CommunityMemberPreview < XTwitterScraper::Internal::Type::BaseModel
       attr_accessor id: String
@@ -18,16 +23,22 @@ module XTwitterScraper
 
       def profile_picture_original=: (String) -> String
 
+      attr_reader username: String?
+
+      def username=: (String) -> String
+
       def initialize: (
         id: String,
         ?profile_picture: String,
-        ?profile_picture_original: String
+        ?profile_picture_original: String,
+        ?username: String
       ) -> void
 
       def to_hash: -> {
         id: String,
         profile_picture: String,
-        profile_picture_original: String
+        profile_picture_original: String,
+        username: String
       }
     end
   end

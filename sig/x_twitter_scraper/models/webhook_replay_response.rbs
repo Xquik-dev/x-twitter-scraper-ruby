@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Xquik contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+module XTwitterScraper
+  module Models
+    type webhook_replay_response = { queued: Integer }
+
+    class WebhookReplayResponse < XTwitterScraper::Internal::Type::BaseModel
+      attr_accessor queued: Integer
+
+      def initialize: (queued: Integer) -> void
+
+      def to_hash: -> { queued: Integer }
+    end
+  end
+end

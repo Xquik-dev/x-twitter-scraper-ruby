@@ -200,6 +200,44 @@ module XTwitterScraper
         )
       end
 
+      # Replay events for an active signed HTTPS webhook. Choose a window within the
+      # last 30 days. Xquik matches the original `occurredAt` time, including `from` and
+      # excluding `to`. Choose `exhausted` for deliveries that ended without success.
+      # Choose `delivered` for accepted deliveries or `all` for both. Omit `eventTypes`
+      # to include every type. Pending deliveries and scheduled retries stay unchanged.
+      # Replays use the same delivery ID and restart its attempt count. Xquik sends them
+      # oldest first at the usual rate. The signed body includes `replay: true` and the
+      # original `occurredAt`, even on retries. Check this marker before repeating an
+      # action. Replay does not extend the event's 30 days.
+      #
+      # @overload replay(id, from:, to:, status:, event_types: nil, request_options: {})
+      #
+      # @param id [String] Resource ID returned by the matching create or list endpoint.
+      #
+      # @param from [String, Time]
+      #
+      # @param to [String, Time]
+      #
+      # @param status [Symbol, XTwitterScraper::Models::WebhookReplayParams::Status]
+      #
+      # @param event_types [Array<Symbol, XTwitterScraper::Models::StreamEventType>] Event types to deliver, from account, keyword & post monitors.
+      #
+      # @param request_options [XTwitterScraper::RequestOptions, Hash{Symbol=>Object}, nil]
+      #
+      # @return [XTwitterScraper::Models::WebhookReplayResponse]
+      #
+      # @see XTwitterScraper::Models::WebhookReplayParams
+      def replay(id, params)
+        parsed, options = XTwitterScraper::Models::WebhookReplayParams.dump_request(params)
+        @client.request(
+          method: :post,
+          path: ["webhooks/%1$s/replay", id],
+          body: parsed,
+          model: XTwitterScraper::Models::WebhookReplayResponse,
+          options: options
+        )
+      end
+
       # @api private
       #
       # @param client [XTwitterScraper::Client]

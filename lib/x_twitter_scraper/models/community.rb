@@ -100,8 +100,9 @@ module XTwitterScraper
       optional :admin, -> { XTwitterScraper::Models::UserProfile }
 
       # @!attribute members_facepile
-      #   The members X previews beside the member count. A keyword or topic result gives
-      #   each member's ID & picture only.
+      #   The members X previews beside the member count. Community details & a keyword
+      #   result give each member's ID, username & picture. A topic result gives the ID &
+      #   picture only.
       #
       #   @return [Array<XTwitterScraper::Models::UserProfile, XTwitterScraper::Models::CommunityMemberPreview>, nil]
       optional :members_facepile, -> { XTwitterScraper::Internal::Type::ArrayOf[union: XTwitterScraper::Models::Community::MembersFacepile] }, api_name: :membersFacepile
@@ -151,7 +152,7 @@ module XTwitterScraper
       #
       #   @param admin [XTwitterScraper::Models::UserProfile] Public X profile.
       #
-      #   @param members_facepile [Array<XTwitterScraper::Models::UserProfile, XTwitterScraper::Models::CommunityMemberPreview>] The members X previews beside the member count. A keyword or topic result gives each member's ID & picture only.
+      #   @param members_facepile [Array<XTwitterScraper::Models::UserProfile, XTwitterScraper::Models::CommunityMemberPreview>] The members X previews beside the member count. Community details & a keyword result give each member's ID, username & picture. A topic result gives the ID & picture only.
       #
       #   @param banner_url [String] Community banner image URL
       #

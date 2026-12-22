@@ -6,7 +6,11 @@ module XTwitterScraper
   module Models
     module X
       type tweet_list_response =
-        { skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped] }
+        {
+          skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped],
+          failed_ids: ::Array[String],
+          unprocessed_ids: ::Array[String]
+        }
 
       class TweetListResponse < XTwitterScraper::Models::PaginatedTweets
         attr_reader skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]?
@@ -15,12 +19,24 @@ module XTwitterScraper
           ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]
         ) -> ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]
 
+        attr_reader failed_ids: ::Array[String]?
+
+        def failed_ids=: (::Array[String]) -> ::Array[String]
+
+        attr_reader unprocessed_ids: ::Array[String]?
+
+        def unprocessed_ids=: (::Array[String]) -> ::Array[String]
+
         def initialize: (
-          ?skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]
+          ?skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped],
+          ?failed_ids: ::Array[String],
+          ?unprocessed_ids: ::Array[String]
         ) -> void
 
         def to_hash: -> {
-          skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]
+          skipped: ::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped],
+          failed_ids: ::Array[String],
+          unprocessed_ids: ::Array[String]
         }
 
         type skipped = { entry: String, reason: String }
