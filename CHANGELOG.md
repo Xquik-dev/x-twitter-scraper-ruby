@@ -1,36 +1,56 @@
 # Changelog
 
-## Unreleased
-
-- Set `page_budget_ms` on `client.x.tweets.list_top` to limit the time for one page.
-- Email challenges now require `challenge_id`. Failed connection attempts can include `retry_after_ms`.
-- Draft lists now return `DraftDetail` with `updated_at`. Post events include post and author details.
-- Use `KeywordEventType.values` for the 10 events a keyword monitor supports.
-- Errors can name missing parameters, required permissions, invalid fields and skipped posts. Structured errors can include `reason` and `next_step`.
-
-- A profile adds `work_experience`, the public work history X shows on it. Each entry carries its `title`, `company_name`, `employment_type`, `location`, `description`, start and end month and year, the `company_image` and the linked `company_user` account. A current role has no end month or year. A Community's `creator` carries it too.
-- Every page read's response reads `next_step`, which says how to get the next page. A last page leaves it out, so it reads `nil`. That covers `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage` and the other page responses, such as the list, community note, DM, job, Space and ID pages.
-- `Error` reads `next_step`, which says what to do next, and `Error::Error::LegacyErrorCode` and `Error::Error::StructuredError::Code` list `:invalid_language`, `:invalid_league`, `:invalid_game_id`, `:unsupported_league` and `:game_not_found`.
-
-### Security
-
-- Cross-origin redirects now remove `x-api-key` and `idempotency-key` alongside `authorization`, `cookie`, `host`, and `proxy-authorization`. Header matching ignores letter case and handles both string and symbol keys. Those headers stay removed on every later hop, including redirects back to the original origin.
-
-## 0.13.0 (2026-11-24)
+## 0.13.0 (2026-12-22)
 
 [Full changelog from v0.12.0 to v0.13.0](https://github.com/Xquik-dev/x-twitter-scraper-ruby/compare/v0.12.0...v0.13.0)
 
-This release waits up to 80 seconds for each request by default and reads 2 fields the API added.
+This release adds webhook delivery replay, 6 compose writing and draft generation steps, and cross-origin redirect header stripping. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.
 
 ### Breaking changes
 
 * `FootballScheduleGame.new` requires `rankings:`, which the API now returns for each game. Code that builds one by hand must pass it.
+* `DraftListResponse#drafts` now returns `Array<DraftDetail>` with a required `updated_at` timestamp instead of `Array<Draft>`. Code that builds `DraftListResponse` by hand or checks `is_a?(Draft)` must use `DraftDetail`.
+* `AccountConnectionAttemptRetrieveResponse::RequiresEmailCode`, `AccountCreateResponse::XAccountConnectionChallenge`, and `AccountReauthResponse::XAccountConnectionChallenge` now require `challenge_id:`. Code that builds an email challenge model by hand must pass it.
+* `Monitors::KeywordCreateParams`, `Monitors::KeywordUpdateParams`, and keyword monitor response models now type `event_types` with `KeywordEventType` instead of `EventType`. Pass only the 10 supported tweet events from `KeywordEventType.values` so Sorbet and RBS checks pass.
+* `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` variants. Code that matches exhaustively on `client.compose.create` responses or reads `next_step` without checking the variant under Sorbet or RBS must handle the new variants.
+
+### Security
+
+* Cross-origin redirects in `follow_redirect` now remove `x-api-key` and `idempotency-key` alongside `authorization`, `cookie`, `host`, and `proxy-authorization`. Header matching ignores letter case and handles both string and symbol keys. Those headers stay removed on every later hop, including redirects back to the original origin.
 
 ### Features
 
-* Requests now time out after 80 seconds by default, up from 60, since some API reads take longer than a minute to answer. A `timeout` you pass works as before.
-* A post adds `community_unavailable` when X shows no Community for it. Its `reason` is X's reason, as X writes it. Embedded posts carry it too.
-* Each game `client.x.sports.list_games` returns adds `rankings`, the teams X ranks in its college football poll with their `rank`, where 1 is the top. It is empty when X ranks neither team, and for the NFL.
+* `client.webhooks.replay` replays past deliveries for an active signed HTTPS webhook within a 30-day window. Pass `from`, `to`, `status` as `:exhausted`, `:delivered`, or `:all`, and optional `event_types` through `WebhookReplayParams`. It returns `WebhookReplayResponse`.
+* `client.compose.create` adds the `:generate`, `:reply`, `:quote`, `:humanize`, `:thread`, and `:hooks` steps, plus `generate` and `candidate_count` on `:compose` and `:refine`. `ComposeCreateResponse` adds `ComposeWritingResult`, `ComposeGenerationResult`, `ComposeVerifiedDraft`, `ComposeOriginalScores`, and `ComposeDetectorScores`.
+* `CommunityMemberPreview` and `X::CommunityRetrieveInfoResponse` facepile previews add optional `username`.
+* `X::TweetListResponse` returned by `client.x.tweets.list` adds optional `failed_ids` and `unprocessed_ids` for uncharged post IDs that failed to load or were skipped when credits ran out.
+* `client.x.tweets.list_top` accepts `page_budget_ms` and sends `x-xquik-page-budget-ms` to limit the time spent on one page.
+* `AccountConnectionAttemptRetrieveResponse::Failed` adds optional `retry_after_ms`, and `AccountConnectionChallengeSubmitResponse` adds optional `challenge_id`.
+* `EventDetail` adds optional `author_id`, `author_username`, `post_id`, and `post_url` for post events.
+* `KeywordEventType.values` lists the 10 tweet events a keyword monitor supports.
+* `UserProfile` and `Community::Creator` add optional `work_experience`. Each entry includes `title`, `company_name`, `employment_type`, `location`, `description`, `start_month`, `start_year`, `end_month`, `end_year`, `company_image`, and `company_user`. A current role has no `end_month` or `end_year`.
+* Every page response reads optional `next_step`, which says how to get the next page and reads `nil` on a last page. Those page models include `PaginatedTweets`, `PaginatedUsers`, `CommunityPage`, `TweetAnalysisPage`, `PaginatedLists`, `PaginatedCommunityNotes`, `PaginatedJobs`, `PaginatedUserIDs`, `SportsGamePosts`, and the bookmark folder, DM history, Space search, notification, and trend history pages.
+* `Error` adds `next_step`, `parameter`, `required`, `required_permission`, `required_scope`, `allowed_fields`, `field_errors`, and `skipped`, along with `Error::RequiredScope` and `Error::FieldError`. `Error::Error::StructuredError` adds `reason` and `next_step`. `Error::Error::LegacyErrorCode` and `Error::Error::StructuredError::Code` expand to cover all current API error codes.
+* Requests now time out after 80 seconds by default, up from 60, because some API reads take longer than a minute to answer. Passing `timeout:` works as before.
+* `SearchTweet`, `EmbeddedTweet`, and `X::TweetDetail` add optional `community_unavailable` when X shows no Community for a post, with X's reason in `reason`.
+* Each `FootballScheduleGame` returned by `client.x.sports.list_games` adds `rankings`, the teams X ranks in its college football poll with their `rank`, where 1 is the top. It is empty when X ranks neither team and for the NFL.
+
+### Bug fixes
+
+* `client.compose.create` now resolves a plain Ruby `Hash` `body:` by `step` and converts snake_case keys such as `call_to_action` and `media_type` to API camelCase names.
+* `client.guest_wallets.retrieve_status` and `client.guest_wallets.topup` now send credentials when you initialize the client with `bearer_token:` instead of `api_key:`.
+
+### Documentation
+
+* Updated `README.md` with X (Twitter) API pricing, TwitterAPI.io migration routes, prepaid Guest Wallets, 21-route direct MPP HTTP 402 coverage, remote MCP setup, rate limits, support ticket examples, and refreshed trust and usage numbers.
+* Updated `CITATION.cff`, `SECURITY.md`, `CONTRIBUTING.md`, and `x_twitter_scraper.gemspec` with current package metadata, release guidance, and security notices.
+* Updated extraction doc comments and RBI signatures to note that one result page holds up to 10,000 results.
+
+### Chores
+
+* Added `.github/workflows/release.yml` with separate `test` and `publish` jobs to publish tagged `v*` releases through RubyGems OIDC Trusted Publishing.
+* Hardened `bin/release-local` to run in Bash privileged mode with tracing off, keep secrets unexported under an inherited `allexport`, and require a passing `xquik-local-checks` status on the exact release commit.
+* Updated `addressable` to `2.10.0` in `Gemfile.lock` for WebMock.
 
 ## 0.12.0 (2026-11-18)
 
