@@ -37,19 +37,45 @@ module XTwitterScraper
         end
         attr_writer :skipped
 
+        # Requested post IDs that failed to load, in request order. They cost nothing.
+        # Retry them. Absent when every post loaded.
+        sig { returns(T.nilable(T::Array[String])) }
+        attr_reader :failed_ids
+
+        sig { params(failed_ids: T::Array[String]).void }
+        attr_writer :failed_ids
+
+        # Requested post IDs skipped because your credits ran out, in request order. They
+        # cost nothing. Retry them after adding credits. Absent when your credits covered
+        # every post.
+        sig { returns(T.nilable(T::Array[String])) }
+        attr_reader :unprocessed_ids
+
+        sig { params(unprocessed_ids: T::Array[String]).void }
+        attr_writer :unprocessed_ids
+
         # Requested tweets in request order.
         sig do
           params(
             skipped:
               T::Array[
                 XTwitterScraper::Models::X::TweetListResponse::Skipped::OrHash
-              ]
+              ],
+            failed_ids: T::Array[String],
+            unprocessed_ids: T::Array[String]
           ).returns(T.attached_class)
         end
         def self.new(
           # Each `ids` entry that names no post, with why. Absent when every entry names a
           # post.
-          skipped: nil
+          skipped: nil,
+          # Requested post IDs that failed to load, in request order. They cost nothing.
+          # Retry them. Absent when every post loaded.
+          failed_ids: nil,
+          # Requested post IDs skipped because your credits ran out, in request order. They
+          # cost nothing. Retry them after adding credits. Absent when your credits covered
+          # every post.
+          unprocessed_ids: nil
         )
         end
 
@@ -57,7 +83,11 @@ module XTwitterScraper
           override.returns(
             {
               skipped:
-                T::Array[XTwitterScraper::Models::X::TweetListResponse::Skipped]
+                T::Array[
+                  XTwitterScraper::Models::X::TweetListResponse::Skipped
+                ],
+              failed_ids: T::Array[String],
+              unprocessed_ids: T::Array[String]
             }
           )
         end

@@ -153,8 +153,9 @@ module XTwitterScraper
           sig { returns(Integer) }
           attr_accessor :member_count
 
-          # The members X previews beside the member count. A keyword or topic result gives
-          # each member's ID & picture only.
+          # The members X previews beside the member count. Community details & a keyword
+          # result give each member's ID, username & picture. A topic result gives the ID &
+          # picture only.
           sig do
             returns(
               T.nilable(
@@ -301,8 +302,9 @@ module XTwitterScraper
             invites_policy: nil,
             # Join policy (open or restricted)
             join_policy: nil,
-            # The members X previews beside the member count. A keyword or topic result gives
-            # each member's ID & picture only.
+            # The members X previews beside the member count. Community details & a keyword
+            # result give each member's ID, username & picture. A topic result gives the ID &
+            # picture only.
             members_facepile: nil,
             # Total moderator count
             moderator_count: nil,
@@ -757,12 +759,21 @@ module XTwitterScraper
               sig { params(profile_picture_original: String).void }
               attr_writer :profile_picture_original
 
-              # A member X previews by ID & profile picture only.
+              # X username of the member
+              sig { returns(T.nilable(String)) }
+              attr_reader :username
+
+              sig { params(username: String).void }
+              attr_writer :username
+
+              # A member X previews by ID, username & profile picture. The username is absent
+              # when X sends none.
               sig do
                 params(
                   id: String,
                   profile_picture: String,
-                  profile_picture_original: String
+                  profile_picture_original: String,
+                  username: String
                 ).returns(T.attached_class)
               end
               def self.new(
@@ -771,7 +782,9 @@ module XTwitterScraper
                 # Profile picture URL of the member
                 profile_picture: nil,
                 # The member's profile picture at full size
-                profile_picture_original: nil
+                profile_picture_original: nil,
+                # X username of the member
+                username: nil
               )
               end
 
@@ -780,7 +793,8 @@ module XTwitterScraper
                   {
                     id: String,
                     profile_picture: String,
-                    profile_picture_original: String
+                    profile_picture_original: String,
+                    username: String
                   }
                 )
               end

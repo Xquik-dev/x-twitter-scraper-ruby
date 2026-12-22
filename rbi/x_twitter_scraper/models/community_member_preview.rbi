@@ -33,11 +33,19 @@ module XTwitterScraper
       sig { params(profile_picture_original: String).void }
       attr_writer :profile_picture_original
 
+      # X username of the member
+      sig { returns(T.nilable(String)) }
+      attr_reader :username
+
+      sig { params(username: String).void }
+      attr_writer :username
+
       sig do
         params(
           id: String,
           profile_picture: String,
-          profile_picture_original: String
+          profile_picture_original: String,
+          username: String
         ).returns(T.attached_class)
       end
       def self.new(
@@ -46,7 +54,9 @@ module XTwitterScraper
         # Profile picture URL of the member
         profile_picture: nil,
         # The member's profile picture at full size
-        profile_picture_original: nil
+        profile_picture_original: nil,
+        # X username of the member
+        username: nil
       )
       end
 
@@ -55,7 +65,8 @@ module XTwitterScraper
           {
             id: String,
             profile_picture: String,
-            profile_picture_original: String
+            profile_picture_original: String,
+            username: String
           }
         )
       end

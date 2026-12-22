@@ -51,8 +51,16 @@ module XTwitterScraper
             return nil if key == XTwitterScraper::Internal::OMIT
 
             key = key.to_sym if key.is_a?(String)
-            _, found = known_variants.find { |k,| k == key }
-            found&.call
+            found = known_variants.filter_map { |k, variant_fn| variant_fn.call if k == key }
+            return found.first unless found.length > 1
+
+            names = value.keys.to_set(&:to_sym)
+            complete = found.find do |variant|
+              variant.known_fields.all? do |name, field|
+                !field.fetch(:required) || names.include?(name) || names.include?(field.fetch(:api_name))
+              end
+            end
+            complete || found.first
           else
             nil
           end

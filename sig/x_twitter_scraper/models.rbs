@@ -404,6 +404,8 @@ module XTwitterScraper
 
   class WebhookListParams = XTwitterScraper::Models::WebhookListParams
 
+  class WebhookReplayParams = XTwitterScraper::Models::WebhookReplayParams
+
   class WebhookResumeParams = XTwitterScraper::Models::WebhookResumeParams
 
   class WebhookTestParams = XTwitterScraper::Models::WebhookTestParams

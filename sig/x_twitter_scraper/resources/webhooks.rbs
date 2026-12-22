@@ -52,6 +52,15 @@ module XTwitterScraper
         ?request_options: XTwitterScraper::request_opts
       ) -> XTwitterScraper::Models::WebhookCreateTelegramLinkResponse
 
+      def replay: (
+        String id,
+        from: XTwitterScraper::Models::WebhookReplayParams::from,
+        to: XTwitterScraper::Models::WebhookReplayParams::to,
+        status: XTwitterScraper::Models::WebhookReplayParams::status,
+        ?event_types: ::Array[XTwitterScraper::Models::stream_event_type],
+        ?request_options: XTwitterScraper::request_opts
+      ) -> XTwitterScraper::Models::WebhookReplayResponse
+
       def initialize: (client: XTwitterScraper::Client) -> void
     end
   end

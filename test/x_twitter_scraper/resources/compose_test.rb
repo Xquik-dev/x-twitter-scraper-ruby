@@ -16,6 +16,8 @@ class XTwitterScraper::Test::Resources::ComposeTest < XTwitterScraper::Test::Res
 
     assert_pattern do
       case response
+      in XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult
+      in XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult
       in XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult
       in XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult
       in XTwitterScraper::Models::ComposeCreateResponse::ComposeScoreResult

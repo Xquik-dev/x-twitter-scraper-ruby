@@ -149,6 +149,39 @@ module XTwitterScraper
       )
       end
 
+      # Replay events for an active signed HTTPS webhook. Choose a window within the
+      # last 30 days. Xquik matches the original `occurredAt` time, including `from` and
+      # excluding `to`. Choose `exhausted` for deliveries that ended without success.
+      # Choose `delivered` for accepted deliveries or `all` for both. Omit `eventTypes`
+      # to include every type. Pending deliveries and scheduled retries stay unchanged.
+      # Replays use the same delivery ID and restart its attempt count. Xquik sends them
+      # oldest first at the usual rate. The signed body includes `replay: true` and the
+      # original `occurredAt`, even on retries. Check this marker before repeating an
+      # action. Replay does not extend the event's 30 days.
+      sig do
+        params(
+          id: String,
+          from: T.any(String, Time),
+          to: T.any(String, Time),
+          status:
+            XTwitterScraper::Models::WebhookReplayParams::Status::OrSymbol,
+          event_types:
+            T::Array[XTwitterScraper::Models::StreamEventType::OrSymbol],
+          request_options: XTwitterScraper::RequestOptions::OrHash
+        ).returns(XTwitterScraper::Models::WebhookReplayResponse)
+      end
+      def replay(
+        # Resource ID returned by the matching create or list endpoint.
+        id,
+        from:,
+        to:,
+        status:,
+        # Event types to deliver, from account, keyword & post monitors.
+        event_types: nil,
+        request_options: {}
+      )
+      end
+
       # @api private
       sig { params(client: XTwitterScraper::Client).returns(T.attached_class) }
       def self.new(client:)

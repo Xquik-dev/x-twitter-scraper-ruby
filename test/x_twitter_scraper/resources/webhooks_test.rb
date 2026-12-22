@@ -123,4 +123,24 @@ class XTwitterScraper::Test::Resources::WebhooksTest < XTwitterScraper::Test::Re
       }
     end
   end
+
+  def test_replay_required_params
+    response =
+      @x_twitter_scraper.webhooks.replay(
+        "id",
+        from: "2026-12-10T09:00:00Z",
+        status: :exhausted,
+        to: "2026-12-10T10:00:00Z"
+      )
+
+    assert_pattern do
+      response => XTwitterScraper::Models::WebhookReplayResponse
+    end
+
+    assert_pattern do
+      response => {
+        queued: Integer
+      }
+    end
+  end
 end

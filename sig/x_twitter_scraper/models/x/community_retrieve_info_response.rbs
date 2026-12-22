@@ -341,10 +341,15 @@ module XTwitterScraper
 
               def profile_picture_original=: (String) -> String
 
+              attr_reader username: String?
+
+              def username=: (String) -> String
+
               def initialize: (
                 id: String,
                 ?profile_picture: String,
-                ?profile_picture_original: String
+                ?profile_picture_original: String,
+                ?username: String
               ) -> void
 
               def to_hash: -> ::Hash[Symbol, top]

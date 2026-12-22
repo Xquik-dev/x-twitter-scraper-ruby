@@ -10,6 +10,10 @@ module XTwitterScraper
     module ComposeCreateResponse
       extend XTwitterScraper::Internal::Type::Union
 
+      variant -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult }
+
+      variant -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult }
+
       variant -> { XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult }
 
       variant -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult }
@@ -388,8 +392,224 @@ module XTwitterScraper
         end
       end
 
+      class ComposeWritingResult < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute step
+        #
+        #   @return [Symbol, XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step]
+        required :step, enum: -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step }
+
+        # @!attribute generated
+        #
+        #   @return [Boolean]
+        required :generated, XTwitterScraper::Internal::Type::Boolean
+
+        # @!attribute credits_charged
+        #
+        #   @return [Integer]
+        required :credits_charged, Integer, api_name: :creditsCharged
+
+        # @!attribute before
+        #   Scores before the rewrite, for the humanize step.
+        #
+        #   @return [XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores, nil]
+        optional :before, -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores }
+
+        # @!attribute drafts
+        #   Verified posts in reading order. An empty list costs nothing.
+        #
+        #   @return [Array<XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft>]
+        required :drafts, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft] }
+
+        # @!attribute fallback_reason
+        #
+        #   @return [Symbol, XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason, nil]
+        optional :fallback_reason, enum: -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason }, api_name: :fallbackReason
+
+        # @!method initialize(step:, generated:, credits_charged:, drafts:, before: nil, fallback_reason: nil)
+        #   Drafts and credit cost for the requested writing step.
+        #
+        #   @param step [Symbol, XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::Step]
+        #
+        #   @param generated [Boolean]
+        #
+        #   @param credits_charged [Integer]
+        #
+        #   @param drafts [Array<XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft>] Verified posts in reading order. An empty list costs nothing.
+        #
+        #   @param before [XTwitterScraper::Models::ComposeCreateResponse::ComposeOriginalScores] Scores before the rewrite, for the humanize step.
+        #
+        #   @param fallback_reason [Symbol, XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult::FallbackReason]
+
+        module Step
+          extend XTwitterScraper::Internal::Type::Enum
+
+          REPLY = :reply
+          QUOTE = :quote
+          HUMANIZE = :humanize
+          THREAD = :thread
+          HOOKS = :hooks
+
+          # @!method self.values
+          #   @return [Array<Symbol>]
+        end
+
+        module FallbackReason
+          extend XTwitterScraper::Internal::Type::Enum
+
+          UNCONFIGURED = :unconfigured
+          INFERENCE_UNAVAILABLE = :inference_unavailable
+          DETECTOR_UNAVAILABLE = :detector_unavailable
+          VOICE_GATE_UNAVAILABLE = :voice_gate_unavailable
+          ALL_CANDIDATES_REJECTED = :all_candidates_rejected
+
+          # @!method self.values
+          #   @return [Array<Symbol>]
+        end
+      end
+
+      class ComposeGenerationResult < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute generated
+        #
+        #   @return [Boolean]
+        required :generated, XTwitterScraper::Internal::Type::Boolean
+
+        # @!attribute credits_charged
+        #
+        #   @return [Integer]
+        required :credits_charged, Integer, api_name: :creditsCharged
+
+        # @!attribute drafts
+        #
+        #   @return [Array<XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft>]
+        required :drafts, -> { XTwitterScraper::Internal::Type::ArrayOf[XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft] }
+
+        # @!attribute next_step
+        #
+        #   @return [String]
+        required :next_step, String, api_name: :nextStep
+
+        # @!attribute fallback_reason
+        #
+        #   @return [String, nil]
+        optional :fallback_reason, String, api_name: :fallbackReason
+
+        # @!method initialize(generated:, credits_charged:, drafts:, next_step:, fallback_reason: nil)
+        #   Verified compose, generate or refine drafts with ranking details. Drafts that
+        #   fail a check are left out. The request costs 1 credit if you receive any drafts.
+        #   If every draft fails, drafts is empty and you pay nothing.
+        #
+        #   @param generated [Boolean]
+        #
+        #   @param credits_charged [Integer]
+        #
+        #   @param drafts [Array<XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft>]
+        #
+        #   @param next_step [String]
+        #
+        #   @param fallback_reason [String]
+      end
+
+      class ComposeVerifiedDraft < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute text
+        #
+        #   @return [String]
+        required :text, String
+
+        # @!attribute voice_gate
+        #
+        #   @return [XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate]
+        required :voice_gate, -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate }, api_name: :voiceGate
+
+        # @!attribute human_score
+        #   Combined score for the verified draft, from 55 to 100.
+        #
+        #   @return [Float]
+        required :human_score, Float, api_name: :humanScore
+
+        # @!attribute detector_scores
+        #   Each detector gives a score out of 100.
+        #
+        #   @return [XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores]
+        required :detector_scores, -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores }, api_name: :detectorScores
+
+        # @!method initialize(text:, voice_gate:, human_score:, detector_scores:)
+        #   A draft that passed the voice check and all three detectors.
+        #
+        #   @param text [String]
+        #
+        #   @param voice_gate [XTwitterScraper::Models::ComposeCreateResponse::ComposeVerifiedDraft::VoiceGate]
+        #
+        #   @param human_score [Float] Combined score for the verified draft, from 55 to 100.
+        #
+        #   @param detector_scores [XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores] Each detector gives a score out of 100.
+
+        class VoiceGate < XTwitterScraper::Internal::Type::BaseModel
+          # @!attribute passed
+          #
+          #   @return [Boolean]
+          required :passed, XTwitterScraper::Internal::Type::Boolean
+
+          # @!attribute score
+          #
+          #   @return [Float]
+          required :score, Float
+
+          # @!method initialize(passed:, score:)
+          #   @param passed [Boolean]
+          #
+          #   @param score [Float]
+        end
+      end
+
+      class ComposeOriginalScores < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute human_score
+        #   Combined detector score out of 100.
+        #
+        #   @return [Float]
+        required :human_score, Float, api_name: :humanScore
+
+        # @!attribute detector_scores
+        #   Each detector gives a score out of 100.
+        #
+        #   @return [XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores]
+        required :detector_scores, -> { XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores }, api_name: :detectorScores
+
+        # @!method initialize(human_score:, detector_scores:)
+        #   Scores before the rewrite, for the humanize step.
+        #
+        #   @param human_score [Float] Combined detector score out of 100.
+        #
+        #   @param detector_scores [XTwitterScraper::Models::ComposeCreateResponse::ComposeDetectorScores] Each detector gives a score out of 100.
+      end
+
+      class ComposeDetectorScores < XTwitterScraper::Internal::Type::BaseModel
+        # @!attribute deberta
+        #
+        #   @return [Float]
+        required :deberta, Float
+
+        # @!attribute modernbert
+        #
+        #   @return [Float]
+        required :modernbert, Float
+
+        # @!attribute roberta
+        #
+        #   @return [Float]
+        required :roberta, Float
+
+        # @!method initialize(deberta:, modernbert:, roberta:)
+        #   Each detector gives a score out of 100.
+        #
+        #   @param deberta [Float]
+        #
+        #   @param modernbert [Float]
+        #
+        #   @param roberta [Float]
+      end
+
       # @!method self.variants
-      #   @return [Array(XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult, XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult, XTwitterScraper::Models::ComposeCreateResponse::ComposeScoreResult)]
+      #   @return [Array(XTwitterScraper::Models::ComposeCreateResponse::ComposeWritingResult, XTwitterScraper::Models::ComposeCreateResponse::ComposeGenerationResult, XTwitterScraper::Models::ComposeCreateResponse::ComposePrepareResult, XTwitterScraper::Models::ComposeCreateResponse::ComposeRefineResult, XTwitterScraper::Models::ComposeCreateResponse::ComposeScoreResult)]
     end
   end
 end

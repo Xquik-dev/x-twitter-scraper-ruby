@@ -127,8 +127,9 @@ module XTwitterScraper
       sig { params(admin: XTwitterScraper::Models::UserProfile::OrHash).void }
       attr_writer :admin
 
-      # The members X previews beside the member count. A keyword or topic result gives
-      # each member's ID & picture only.
+      # The members X previews beside the member count. Community details & a keyword
+      # result give each member's ID, username & picture. A topic result gives the ID &
+      # picture only.
       sig do
         returns(
           T.nilable(
@@ -231,8 +232,9 @@ module XTwitterScraper
         creator: nil,
         # Public X profile.
         admin: nil,
-        # The members X previews beside the member count. A keyword or topic result gives
-        # each member's ID & picture only.
+        # The members X previews beside the member count. Community details & a keyword
+        # result give each member's ID, username & picture. A topic result gives the ID &
+        # picture only.
         members_facepile: nil,
         # Community banner image URL
         banner_url: nil,

@@ -585,6 +585,50 @@ class XTwitterScraper::Test::UnionTest < Minitest::Test
     optional :counts, XTwitterScraper::Internal::Type::ArrayOf[union: U7]
   end
 
+  class M8 < XTwitterScraper::Internal::Type::BaseModel
+    required :type, String
+    required :left_id, String, api_name: :leftId
+  end
+
+  class M9 < XTwitterScraper::Internal::Type::BaseModel
+    required :type, String
+    required :right_id, String, api_name: :rightId
+  end
+
+  module U8
+    extend XTwitterScraper::Internal::Type::Union
+
+    discriminator :type
+
+    variant :side, -> { M8 }
+    variant :side, -> { M9 }
+  end
+
+  def test_variants_that_share_a_discriminator_resolve_by_their_required_fields
+    cases = {
+      {type: "side", leftId: "1"} => M8,
+      {type: "side", rightId: "1"} => M9,
+      {type: "side"} => M8
+    }
+
+    cases.each do |value, model|
+      assert_instance_of(model, XTwitterScraper::Internal::Type::Converter.coerce(U8, value))
+    end
+  end
+
+  def test_variants_that_share_a_discriminator_send_their_api_names
+    cases = {
+      {type: "side", left_id: "1"} => {type: "side", leftId: "1"},
+      {type: "side", right_id: "1"} => {type: "side", rightId: "1"},
+      {"type" => "side", "right_id" => "1"} => {type: "side", rightId: "1"},
+      {type: "other", right_id: "1"} => {type: "other", right_id: "1"}
+    }
+
+    cases.each do |value, wire|
+      assert_equal(wire, XTwitterScraper::Internal::Type::Converter.dump(U8, value))
+    end
+  end
+
   def test_a_later_variant_reads_once_an_earlier_one_fails
     built = M7.new(count: "", counts: ["abc", 2])
     parsed = XTwitterScraper::Internal::Type::Converter.coerce(M7, {count: "abc", counts: [""]})
