@@ -1,4 +1,4 @@
-# Twitter Ruby SDK, X (Twitter) API Gem & Twitter Scraper by Xquik
+# Twitter Ruby SDK, X (Twitter) API gem & Twitter scraper by Xquik
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -8,7 +8,7 @@ It is a typed Ruby client for the Xquik X (Twitter) data API.
 
 Search tweets and posts with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
 Run Twitter search, scrape tweets & export Twitter followers.
-Monitor X (Twitter) account updates & manage Twitter webhooks.
+Monitor X (Twitter) account updates & manage X webhooks.
 
 Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result (USD 0.15 per 1,000), and Business plans drop that rate to USD 0.000119 (USD 0.119 per 1,000).
@@ -434,8 +434,8 @@ Each metered operation deducts from the same shared credit balance.
 | AI post analysis | 2 credits per analyzed post | USD 0.00030 |
 | X Article read (`GET /x/articles/{tweetId}`) | 5 credits per call | USD 0.00075 |
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
-| Posts and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
-| Active account, keyword, or post monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, post monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
+| Tweets and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
+| Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
 | Empty, failed, retried, or filtered-out calls | 0 credits | Free |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
@@ -448,10 +448,10 @@ No. Public reads and search run on Xquik's own infrastructure and need only an X
 Connected X (Twitter) accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, media uploads, and direct messages.
 Manage connected accounts in the [Xquik dashboard](https://dashboard.xquik.com/en/x-accounts).
 
-### Is this the official X API or a Twitter API alternative?
+### Is this the official X API or an X (Twitter) API alternative?
 
-Xquik is an independent X API alternative and a cheap Twitter API, offering the cheapest Twitter API and scraper per unique, delivered, filter-matching result.
-This Ruby gem calls the Xquik REST API with pay-per-use Twitter API pricing and no free tier on xquik.com or marketplaces.
+Xquik is an independent X API alternative and the cheapest X (Twitter) API and scraper per unique, delivered, filter-matching result.
+This Ruby gem calls the Xquik REST API with pay-per-use X (Twitter) API pricing and no free tier on xquik.com or marketplaces.
 
 ### How does X (Twitter) API pricing work?
 
@@ -459,7 +459,7 @@ Xquik is the cheapest X (Twitter) API option and charges only for delivered, uni
 X (Twitter) API pay-as-you-go top-ups start from USD 10 (66,666 credits) at USD 0.00015 per result (USD 0.15 per 1,000).
 Monthly plans are Starter at USD 20 (140,000 credits), Pro at USD 99 (770,000 credits), and Business at USD 199 (1,670,000 credits).
 Business saves up to 20% over PAYG, and unused monthly credits carry over.
-Posts and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour.
+Tweets and replies cost 30 credits (plus 2 credits per started media MB), DMs and standard writes cost 10 credits, and active monitors cost 30 credits per active monitor-hour.
 X Articles cost 5 credits, analyzed posts cost 2 credits, and trend reads cost 1 credit per request.
 X sign-in for writes costs 10 credits when needed and is refunded if sign-in fails.
 Empty searches, failed calls, retries, and filtered-out rows cost 0 credits.
@@ -485,7 +485,7 @@ Follow the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/t
 - [X (Twitter) scraper API & X (Twitter) MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP & Skill setup.
 - X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go) & [Java](https://github.com/Xquik-dev/x-twitter-scraper-java).
 - X (Twitter) API SDKs for [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp) & [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [Twitter CLI & X CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli), an X (Twitter) CLI for terminal workflows.
+- [Twitter CLI & X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
 - [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search) with tested examples.
 - X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) & [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Prefect](https://github.com/Xquik-dev/prefect-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack) & [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik).
