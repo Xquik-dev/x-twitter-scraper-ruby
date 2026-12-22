@@ -55,7 +55,6 @@ module XTwitterScraper
           method: :get,
           path: "guest-wallets/status",
           model: XTwitterScraper::Models::GuestWalletRetrieveStatusResponse,
-          security: {auth_api_key: true},
           options: params[:request_options]
         )
       end
@@ -86,7 +85,6 @@ module XTwitterScraper
           headers: parsed.slice(*header_params.keys).transform_keys(header_params),
           body: parsed.except(*header_params.keys),
           model: XTwitterScraper::Models::GuestWalletTopupResponse,
-          security: {auth_api_key: true},
           options: options
         )
       end
