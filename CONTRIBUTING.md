@@ -271,3 +271,5 @@ the wrong declaration or report duplicate generic RBI members. Neither warning
 affects downstream gem users.
 
 [contribution-policy]: https://github.com/Xquik-dev/.github/blob/main/CONTRIBUTING.md
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.

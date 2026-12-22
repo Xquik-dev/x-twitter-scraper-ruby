@@ -10,12 +10,14 @@ Gem::Specification.new do |s|
   s.name = "x-twitter-scraper"
   s.version = XTwitterScraper::VERSION
   s.summary = "Cheapest X (Twitter) API & X (Twitter) data API SDK for Ruby from USD 0.00015 per result. " \
-              "TwitterAPI.io alternative to scrape tweets & export followers. Not affiliated with X Corp."
-  s.description = "Cheapest X (Twitter) API Ruby gem, X (Twitter) data API client & Twitter scraper by Xquik " \
-                  "from USD 0.00015 per result. Replace TwitterAPI.io to scrape Twitter search, scrape tweets, " \
-                  "export Twitter followers & manage Twitter webhooks with Ruby. Manage monitors & Twitter " \
-                  "automation through Xquik REST routes. Xquik is the world's fastest and cheapest X Twitter " \
-                  "scraper service with the most complete X data. Not affiliated with X Corp."
+              "TwitterAPI.io alternative to scrape tweets and posts & export followers. " \
+              "Not affiliated with X Corp."
+  s.description = "Cheapest X (Twitter) API Ruby gem, X (Twitter) data API client & Twitter scraper by " \
+                  "Xquik from USD 0.00015 per result. Replace TwitterAPI.io to scrape Twitter search, " \
+                  "scrape tweets and posts, export Twitter followers & manage Twitter webhooks with Ruby. " \
+                  "Manage monitors & Twitter automation through Xquik REST routes. Xquik is the world's " \
+                  "fastest and cheapest X Twitter scraper service with the most complete X data. " \
+                  "Not affiliated with X Corp."
   s.authors = ["Xquik"]
   s.email = "support@xquik.com"
   s.license = "Apache-2.0"
