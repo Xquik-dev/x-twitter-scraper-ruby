@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* On a redirect to another scheme, host, or port, PUT, PATCH, and DELETE requests with a body raise `APIConnectionError` on HTTP 301, 302, 307, and 308, and POST requests with a body raise `APIConnectionError` on HTTP 307 and 308, without sending the redirected request. HTTP 303 turns any request into a bodyless GET, HTTP 301 and 302 do so for POST, and redirects to the same address or requests without a body are followed as before.
+
 ## 0.13.0 (2026-12-23)
 
 This release adds webhook delivery replay, 6 compose writing and draft generation steps, and updated redirect header handling. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.

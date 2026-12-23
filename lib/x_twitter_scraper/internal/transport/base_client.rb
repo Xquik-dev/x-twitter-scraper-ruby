@@ -104,6 +104,13 @@ module XTwitterScraper
             end
 
             if XTwitterScraper::Internal::Util.uri_origin(url) != XTwitterScraper::Internal::Util.uri_origin(location)
+              unless request[:body].nil?
+                raise XTwitterScraper::Errors::APIConnectionError.new(
+                  url: url,
+                  response: response_headers,
+                  message: "Cannot resend a request body to another origin after a redirect"
+                )
+              end
               drop = %w[authorization cookie host idempotency-key proxy-authorization x-api-key]
               kept = request.fetch(:headers).reject { |name, _| drop.include?(name.to_s.downcase) }
               request = {**request, headers: kept}
