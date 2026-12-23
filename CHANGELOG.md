@@ -8,8 +8,9 @@ This release adds webhook delivery replay, 6 compose writing and draft generatio
 
 ### Breaking changes
 
+* Clients configured with a custom `base_url:` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses raise `AuthenticationError` (HTTP 401). The default base URL is not affected.
 * `FootballScheduleGame.new` requires `rankings:`, which the API now returns for each game. Code that builds one by hand must pass it.
-* `DraftListResponse#drafts` now returns `Array<DraftDetail>` with a required `updated_at` timestamp instead of `Array<Draft>`. Code that builds `DraftListResponse` by hand or checks `is_a?(Draft)` must use `DraftDetail`.
+* `DraftListResponse#drafts` returns `Array<DraftDetail>` with a required `updated_at` timestamp instead of `Array<Draft>`. Both `is_a?(Draft)` and `case ... in Draft` are `false` for listed drafts, so code that builds `DraftListResponse` by hand or matches `Draft` must use `DraftDetail`.
 * `AccountConnectionAttemptRetrieveResponse::RequiresEmailCode`, `AccountCreateResponse::XAccountConnectionChallenge`, and `AccountReauthResponse::XAccountConnectionChallenge` now require `challenge_id:`. Code that builds an email challenge model by hand must pass it.
 * `Monitors::KeywordCreateParams`, `Monitors::KeywordUpdateParams`, and keyword monitor response models now type `event_types` with `KeywordEventType` instead of `EventType`. Pass only the 10 supported tweet events from `KeywordEventType.values` so Sorbet and RBS checks pass.
 * `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` variants. Code that matches exhaustively on `client.compose.create` responses or reads `next_step` without checking the variant under Sorbet or RBS must handle the new variants.
