@@ -304,6 +304,13 @@ class XTwitterScraper::Test::InternalEdgeCasesTest < Minitest::Test
     %w[https://other.example.com/next https://example.com:8443/next].each do |location|
       redirected = transport.follow_redirect(request, status: 307, response_headers: {"location" => location})
       assert_equal(kept, redirected.fetch(:headers))
+      with_body = {**request, method: :post, body: "body"}
+      assert_nil(
+        transport.follow_redirect(with_body, status: 303, response_headers: {"location" => location}).fetch(:body)
+      )
+      assert_raises(XTwitterScraper::Errors::APIConnectionError) do
+        transport.follow_redirect(with_body, status: 307, response_headers: {"location" => location})
+      end
     end
   end
 
