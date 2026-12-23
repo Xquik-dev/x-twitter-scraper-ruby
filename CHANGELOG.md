@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+* Path parameters that are empty, `.`, or `..` now raise `ArgumentError` before a request is sent.
+
 ## 0.13.0 (2026-12-23)
 
 This release adds webhook delivery replay, 6 compose writing and draft generation steps, and updated redirect header handling. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.

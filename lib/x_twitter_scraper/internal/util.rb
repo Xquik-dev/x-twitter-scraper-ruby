@@ -182,6 +182,9 @@ module XTwitterScraper
             ""
           in [String => p, *interpolations]
             encoded = interpolations.map { encode_path(_1) }
+            if (invalid = encoded.find { ["", ".", ".."].include?(_1) })
+              raise ArgumentError.new("Path parameters must not be empty, `.` or `..`, got #{invalid.inspect}")
+            end
             format(p, *encoded)
           end
         end
