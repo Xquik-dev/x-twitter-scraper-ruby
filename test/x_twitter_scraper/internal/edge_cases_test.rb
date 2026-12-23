@@ -106,6 +106,10 @@ class XTwitterScraper::Test::InternalEdgeCasesTest < Minitest::Test
     assert_equal("plain", XTwitterScraper::Internal::Util.interpolate_path("plain"))
     assert_equal("", XTwitterScraper::Internal::Util.interpolate_path([]))
     assert_equal("a%20b/2", XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a b", 2]))
+    assert_equal("a%2F../%252E%252E", XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a/..", "%2E%2E"]))
+    ["", nil, ".", ".."].each do |value|
+      assert_raises(ArgumentError) { XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a", value]) }
+    end
     assert_raises(NoMatchingPatternError) { XTwitterScraper::Internal::Util.interpolate_path(Object.new) }
 
     assert_equal(2, XTwitterScraper::Internal::Util.dig({a: 1}, :missing) { 2 })
