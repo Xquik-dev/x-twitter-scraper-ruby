@@ -229,8 +229,8 @@ XQUIK_OPENAPI_SPEC=/path/to/openapi.json bundle exec ruby scripts/check_api_fiel
 ## Release
 
 Push a matching `v<version>` tag on `main` to publish the gem.
-You can also run [Release](.github/workflows/release.yml) on the tag.
-On RubyGems.org, trust `Xquik-dev/x-twitter-scraper-ruby` and workflow `release.yml` for `x-twitter-scraper`.
+You can also run [Release](.github/workflows/publish-gem.yml) on `main` to run its tests without publishing.
+On RubyGems.org, trust `Xquik-dev/x-twitter-scraper-ruby` and workflow `publish-gem.yml` for `x-twitter-scraper`.
 Set the environment to `rubygems`. The workflow needs no API key or one-time code.
 
 ### Local releases

@@ -46,7 +46,7 @@ This release adds webhook delivery replay, 6 compose writing and draft generatio
 
 ### Chores
 
-* Added `.github/workflows/release.yml` with separate `test` and `publish` jobs to publish tagged `v*` releases through RubyGems OIDC Trusted Publishing.
+* Added `.github/workflows/publish-gem.yml` with separate `test` and `publish` jobs to publish tagged `v*` releases through RubyGems OIDC Trusted Publishing.
 * Hardened `bin/release-local` to run in Bash privileged mode with tracing off, keep secrets unexported under an inherited `allexport`, and require a passing `xquik-local-checks` status on the exact release commit.
 * Updated `addressable` to `2.10.0` in `Gemfile.lock` for WebMock.
 
