@@ -2,8 +2,6 @@
 
 ## 0.13.0 (2026-12-23)
 
-[Full changelog from v0.12.0 to v0.13.0](https://github.com/Xquik-dev/x-twitter-scraper-ruby/compare/v0.12.0...v0.13.0)
-
 This release adds webhook delivery replay, 6 compose writing and draft generation steps, and updated redirect header handling. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.
 
 ### Breaking changes
