@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   test:
-    if: github.repository == 'Xquik-dev/x-twitter-scraper-ruby' && github.ref_type == 'tag' && github.event.deleted != true
+    if: github.repository == 'Xquik-dev/x-twitter-scraper-ruby' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main') && github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -41,7 +41,7 @@ jobs:
         shell: bash
         run: |
           version=$(ruby -e 'print Gem::Specification.load("x_twitter_scraper.gemspec").version')
-          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$version" || "$GITHUB_REF" == refs/heads/main ]]
           echo "epoch=$(git log -1 --format=%ct)" >> "$GITHUB_OUTPUT"
           url="https://rubygems.org/api/v2/rubygems/x-twitter-scraper/versions/$version.json"
           status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "$url")
@@ -60,7 +60,7 @@ jobs:
 
   publish:
     needs: test
-    if: needs.test.outputs.publish == 'true'
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.test.outputs.publish == 'true'
     environment: rubygems
     runs-on: ubuntu-24.04
     timeout-minutes: 10
