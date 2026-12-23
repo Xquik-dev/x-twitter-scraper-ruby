@@ -11,7 +11,7 @@ authors:
   - name: Xquik
     website: https://xquik.com
 version: 0.13.0
-date-released: 2026-12-22
+date-released: 2026-12-23
 url: https://github.com/Xquik-dev/x-twitter-scraper-ruby
 repository-code: https://github.com/Xquik-dev/x-twitter-scraper-ruby
 license: Apache-2.0
