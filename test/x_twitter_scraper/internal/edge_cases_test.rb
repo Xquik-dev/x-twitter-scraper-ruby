@@ -289,6 +289,31 @@ class XTwitterScraper::Test::InternalEdgeCasesTest < Minitest::Test
     end
   end
 
+  def test_redirect_origin_header_names_ignore_case
+    transport = XTwitterScraper::Internal::Transport::BaseClient
+    kept = {"accept" => "application/json"}
+    request = {
+      method: :get,
+      url: URI("https://example.com/start"),
+      headers: {**kept, "X-API-Key" => "key", "x-api-key": "key", "AUTHORIZATION" => "Bearer token", "Cookie" => "a=b"}
+    }
+
+    same_origin = transport.follow_redirect(request, status: 307, response_headers: {"location" => "/next"})
+    assert_equal(request.fetch(:headers), same_origin.fetch(:headers))
+
+    %w[https://other.example.com/next https://example.com:8443/next].each do |location|
+      redirected = transport.follow_redirect(request, status: 307, response_headers: {"location" => location})
+      assert_equal(kept, redirected.fetch(:headers))
+      with_body = {**request, method: :post, body: "body"}
+      assert_nil(
+        transport.follow_redirect(with_body, status: 303, response_headers: {"location" => location}).fetch(:body)
+      )
+      assert_raises(XTwitterScraper::Errors::APIConnectionError) do
+        transport.follow_redirect(with_body, status: 307, response_headers: {"location" => location})
+      end
+    end
+  end
+
   def test_status_error_mapping
     url = URI("https://example.com")
     STATUS_ERRORS.each do |status, expected|
