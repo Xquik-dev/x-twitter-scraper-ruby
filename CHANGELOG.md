@@ -1,22 +1,17 @@
 # Changelog
 
-## 0.13.0 (2026-12-22)
+## 0.13.0 (2026-12-23)
 
-[Full changelog from v0.12.0 to v0.13.0](https://github.com/Xquik-dev/x-twitter-scraper-ruby/compare/v0.12.0...v0.13.0)
-
-This release adds webhook delivery replay, 6 compose writing and draft generation steps, and cross-origin redirect header stripping. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.
+This release adds webhook delivery replay, 6 compose writing and draft generation steps, and updated redirect header handling. It also raises the default request timeout to 80 seconds and adds every live X (Twitter) API field shipped since 0.12.0.
 
 ### Breaking changes
 
+* Clients configured with a custom `base_url:` starting with `http://xquik.com` or `https://www.xquik.com` must use `https://xquik.com/api/v1`. Requests sent to those addresses raise `AuthenticationError` (HTTP 401). The default base URL is not affected.
 * `FootballScheduleGame.new` requires `rankings:`, which the API now returns for each game. Code that builds one by hand must pass it.
-* `DraftListResponse#drafts` now returns `Array<DraftDetail>` with a required `updated_at` timestamp instead of `Array<Draft>`. Code that builds `DraftListResponse` by hand or checks `is_a?(Draft)` must use `DraftDetail`.
+* `DraftListResponse#drafts` returns `Array<DraftDetail>` with a required `updated_at` timestamp instead of `Array<Draft>`. Both `is_a?(Draft)` and `case ... in Draft` are `false` for listed drafts, so code that builds `DraftListResponse` by hand or matches `Draft` must use `DraftDetail`.
 * `AccountConnectionAttemptRetrieveResponse::RequiresEmailCode`, `AccountCreateResponse::XAccountConnectionChallenge`, and `AccountReauthResponse::XAccountConnectionChallenge` now require `challenge_id:`. Code that builds an email challenge model by hand must pass it.
 * `Monitors::KeywordCreateParams`, `Monitors::KeywordUpdateParams`, and keyword monitor response models now type `event_types` with `KeywordEventType` instead of `EventType`. Pass only the 10 supported tweet events from `KeywordEventType.values` so Sorbet and RBS checks pass.
 * `ComposeCreateResponse` adds `ComposeWritingResult` and `ComposeGenerationResult` variants. Code that matches exhaustively on `client.compose.create` responses or reads `next_step` without checking the variant under Sorbet or RBS must handle the new variants.
-
-### Security
-
-* Cross-origin redirects in `follow_redirect` now remove `x-api-key` and `idempotency-key` alongside `authorization`, `cookie`, `host`, and `proxy-authorization`. Header matching ignores letter case and handles both string and symbol keys. Those headers stay removed on every later hop, including redirects back to the original origin.
 
 ### Features
 
@@ -37,6 +32,7 @@ This release adds webhook delivery replay, 6 compose writing and draft generatio
 
 ### Bug fixes
 
+* When following a redirect to a different address, the client sends the redirected request without the headers tied to the configured address. Redirects to the same address keep working as before.
 * `client.compose.create` now resolves a plain Ruby `Hash` `body:` by `step` and converts snake_case keys such as `call_to_action` and `media_type` to API camelCase names.
 * `client.guest_wallets.retrieve_status` and `client.guest_wallets.topup` now send credentials when you initialize the client with `bearer_token:` instead of `api_key:`.
 
@@ -48,7 +44,7 @@ This release adds webhook delivery replay, 6 compose writing and draft generatio
 
 ### Chores
 
-* Added `.github/workflows/release.yml` with separate `test` and `publish` jobs to publish tagged `v*` releases through RubyGems OIDC Trusted Publishing.
+* Added `.github/workflows/publish-gem.yml` with separate `test` and `publish` jobs to publish tagged `v*` releases through RubyGems OIDC Trusted Publishing.
 * Hardened `bin/release-local` to run in Bash privileged mode with tracing off, keep secrets unexported under an inherited `allexport`, and require a passing `xquik-local-checks` status on the exact release commit.
 * Updated `addressable` to `2.10.0` in `Gemfile.lock` for WebMock.
 
