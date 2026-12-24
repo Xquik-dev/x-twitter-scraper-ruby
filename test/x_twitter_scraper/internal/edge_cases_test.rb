@@ -106,6 +106,10 @@ class XTwitterScraper::Test::InternalEdgeCasesTest < Minitest::Test
     assert_equal("plain", XTwitterScraper::Internal::Util.interpolate_path("plain"))
     assert_equal("", XTwitterScraper::Internal::Util.interpolate_path([]))
     assert_equal("a%20b/2", XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a b", 2]))
+    assert_equal("a%2F../%252E%252E", XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a/..", "%2E%2E"]))
+    ["", nil, ".", ".."].each do |value|
+      assert_raises(ArgumentError) { XTwitterScraper::Internal::Util.interpolate_path(["%s/%s", "a", value]) }
+    end
     assert_raises(NoMatchingPatternError) { XTwitterScraper::Internal::Util.interpolate_path(Object.new) }
 
     assert_equal(2, XTwitterScraper::Internal::Util.dig({a: 1}, :missing) { 2 })
@@ -304,6 +308,13 @@ class XTwitterScraper::Test::InternalEdgeCasesTest < Minitest::Test
     %w[https://other.example.com/next https://example.com:8443/next].each do |location|
       redirected = transport.follow_redirect(request, status: 307, response_headers: {"location" => location})
       assert_equal(kept, redirected.fetch(:headers))
+      with_body = {**request, method: :post, body: "body"}
+      assert_nil(
+        transport.follow_redirect(with_body, status: 303, response_headers: {"location" => location}).fetch(:body)
+      )
+      assert_raises(XTwitterScraper::Errors::APIConnectionError) do
+        transport.follow_redirect(with_body, status: 307, response_headers: {"location" => location})
+      end
     end
   end
 
