@@ -465,9 +465,9 @@ module XTwitterScraper
           end
         end
 
-        def decode_content(headers, stream:, suppress_error: false)
+        def decode_content(headers, stream:, suppress_error: false, raw: false)
           case (content_type = headers["content-type"])
-          in XTwitterScraper::Internal::Util::JSON_CONTENT
+          in XTwitterScraper::Internal::Util::JSON_CONTENT unless raw
             return nil if (json = stream.to_a.join).empty?
 
             begin
@@ -476,7 +476,7 @@ module XTwitterScraper
               raise e unless suppress_error
               json
             end
-          in XTwitterScraper::Internal::Util::JSONL_CONTENT
+          in XTwitterScraper::Internal::Util::JSONL_CONTENT unless raw
             lines = decode_lines(stream)
             chain_fused(lines) do |y|
               lines.each do
@@ -485,7 +485,7 @@ module XTwitterScraper
                 y << JSON.parse(_1, symbolize_names: true)
               end
             end
-          in %r{^text/event-stream}
+          in %r{^text/event-stream} unless raw
             lines = decode_lines(stream)
             decode_sse(lines)
           else

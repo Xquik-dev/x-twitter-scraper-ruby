@@ -169,6 +169,35 @@ class XTwitterScraperTest < Minitest::Test
     assert_equal(1.3, Thread.current.thread_variable_get(:mock_sleep).last)
   end
 
+  def test_a_file_answer_keeps_the_body_as_it_came
+    client = XTwitterScraper::Client.new(base_url: "http://localhost", api_key: "My API Key")
+    json = "[\n  {\"xUsername\": \"nasa\", \"score\": 1.0, \"bio\": \"\\u00e9 / \\/\"}\n]\n"
+    calls = {
+      "/extractions/42/export" => -> { client.extractions.export_results("42", format_: :json) },
+      "/draws/42/export" => -> { client.draws.export("42", format_: :json) },
+      "/activity" => -> { client.activity.export(format_: :json) },
+      "/support/attachments/att_1" => -> { client.support.attachments.download("att_1") }
+    }
+    bodies = {
+      "application/json; charset=utf-8" => json,
+      "application/json" => "[]",
+      "application/jsonl" => "{\"id\": 1}\n{\"id\": 2}\n",
+      "text/event-stream" => "data: 1\n\n",
+      "text/csv; charset=utf-8" => "id\n1\n"
+    }
+
+    calls.each do |path, call|
+      bodies.each do |type, body|
+        stub_request(:get, %r{\Ahttp://localhost#{path}(\?|\z)})
+          .to_return(status: 200, body: body, headers: {"content-type" => type})
+        answer = call.call
+
+        assert_instance_of(StringIO, answer, "#{path}, #{type}")
+        assert_equal(body, answer.read, "#{path}, #{type}")
+      end
+    end
+  end
+
   def test_every_request_names_the_ruby_sdk_for_xquik
     stub_request(:get, "http://localhost/account").to_return_json(status: 200, body: {})
 

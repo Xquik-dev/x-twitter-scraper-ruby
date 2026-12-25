@@ -153,7 +153,8 @@ module XTwitterScraper
       def self?.decode_content: (
         ::Hash[String, String] headers,
         stream: Enumerable[String],
-        ?suppress_error: bool
+        ?suppress_error: bool,
+        ?raw: bool
       ) -> top
 
       def self?.fused_enum: (
