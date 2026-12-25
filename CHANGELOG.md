@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.14.0 (2026-12-25)
+
+This minor release changes JSON exports and JSON support attachments to return a `StringIO` as documented, instead of a parsed `Array` or `Hash`. Code written for the earlier parsed return value can break or behave silently wrong. Apps pinned to `~> 0.13.0` do not receive `0.14.0` automatically. Raise the pin to `~> 0.14.0` and run `bundle update x-twitter-scraper`.
+
+### Breaking changes
+
+* `extractions.export_results(id, format_: :json)`, `draws.export(id, format_: :json)`, `activity.export(format_: :json)`, and `support.attachments.download(id)` for JSON files now return a `StringIO` holding the exact text the server sent.
+* Through 0.13.1, those calls returned a parsed `Array` or `Hash` with symbol keys, so the documented `export.read` raised `NoMethodError`.
+* CSV, XLSX, and other formats returned a `StringIO` before and do not change.
+* Old code expecting an `Array` can keep running without raising an error. On a `StringIO`, `rows.size` returns the byte count instead of the row count, and `rows.each` iterates over raw text lines instead of parsed rows. Update those callers to read and parse the `StringIO`.
+
+```ruby
+# 0.13.1
+rows = client.extractions.export_results(id, format_: :json)
+
+# 0.14.0
+rows = JSON.parse(client.extractions.export_results(id, format_: :json).read, symbolize_names: true)
+```
+
 ## 0.13.1 (2026-12-24)
 
 This patch release updates request-body handling on redirects to another scheme, host, or port and validates path parameters before a request is sent. Path parameters that are empty, `.`, or `..` raise `ArgumentError`, and requests with a body raise `APIConnectionError` on redirects to another scheme, host, or port for HTTP 301, 302, 307, and 308 on PUT, PATCH, and DELETE or HTTP 307 and 308 on POST.

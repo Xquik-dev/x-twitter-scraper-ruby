@@ -332,7 +332,8 @@ module XTwitterScraper
           )
 
           headers = XTwitterScraper::Internal::Util.normalized_headers(response.each_header.to_h)
-          decoded = XTwitterScraper::Internal::Util.decode_content(headers, stream: stream)
+          decoded =
+            XTwitterScraper::Internal::Util.decode_content(headers, stream: stream, raw: model == StringIO)
           case req
           in {stream: Class => st}
             st.new(
