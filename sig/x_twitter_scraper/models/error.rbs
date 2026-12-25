@@ -340,6 +340,7 @@ module XTwitterScraper
           | :x_reply_not_allowed
           | :x_reply_target_unavailable
           | :x_video_too_large
+          | :x_video_too_long
 
         module LegacyErrorCode
           extend XTwitterScraper::Internal::Type::Enum
@@ -522,6 +523,7 @@ module XTwitterScraper
           X_REPLY_NOT_ALLOWED: :x_reply_not_allowed
           X_REPLY_TARGET_UNAVAILABLE: :x_reply_target_unavailable
           X_VIDEO_TOO_LARGE: :x_video_too_large
+          X_VIDEO_TOO_LONG: :x_video_too_long
 
           def self?.values: -> ::Array[XTwitterScraper::Models::Error::Error::legacy_error_code]
         end
@@ -745,6 +747,7 @@ module XTwitterScraper
             | :x_reply_not_allowed
             | :x_reply_target_unavailable
             | :x_video_too_large
+            | :x_video_too_long
 
           module Code
             extend XTwitterScraper::Internal::Type::Enum
@@ -927,6 +930,7 @@ module XTwitterScraper
             X_REPLY_NOT_ALLOWED: :x_reply_not_allowed
             X_REPLY_TARGET_UNAVAILABLE: :x_reply_target_unavailable
             X_VIDEO_TOO_LARGE: :x_video_too_large
+            X_VIDEO_TOO_LONG: :x_video_too_long
 
             def self?.values: -> ::Array[XTwitterScraper::Models::Error::Error::StructuredError::code]
           end

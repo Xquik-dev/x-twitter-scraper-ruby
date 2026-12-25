@@ -1144,6 +1144,11 @@ module XTwitterScraper
               :x_video_too_large,
               XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
             )
+          X_VIDEO_TOO_LONG =
+            T.let(
+              :x_video_too_long,
+              XTwitterScraper::Error::Error::LegacyErrorCode::TaggedSymbol
+            )
 
           sig do
             override.returns(
@@ -2124,6 +2129,11 @@ module XTwitterScraper
             X_VIDEO_TOO_LARGE =
               T.let(
                 :x_video_too_large,
+                XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
+              )
+            X_VIDEO_TOO_LONG =
+              T.let(
+                :x_video_too_long,
                 XTwitterScraper::Error::Error::StructuredError::Code::TaggedSymbol
               )
 
