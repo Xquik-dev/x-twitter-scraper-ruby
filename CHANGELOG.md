@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.13.2 (2026-12-27)
+
+This patch release makes JSON exports and JSON support attachments return a `StringIO` as documented, instead of a parsed `Array` or `Hash`. Code that worked around the previous parsed return value can break and must now read and parse the `StringIO`.
+
+* `extractions.export_results(id, format_: :json)`, `draws.export(id, format_: :json)`, `activity.export(format_: :json)`, and `support.attachments.download(id)` for JSON files now return a `StringIO` holding the exact text the server sent.
+* Through 0.13.1, those calls returned a parsed `Array` or `Hash` with symbol keys, so the documented `export.read` raised `NoMethodError`.
+* CSV, XLSX, and other formats returned a `StringIO` before and do not change.
+* This can break callers that worked around the earlier return type by using the return value as an `Array` or `Hash`. Update those callers to read and parse the `StringIO`.
+
+```ruby
+# 0.13.1
+rows = client.extractions.export_results(id, format_: :json)
+
+# 0.13.2
+rows = JSON.parse(client.extractions.export_results(id, format_: :json).read, symbolize_names: true)
+```
+
 ## 0.13.1 (2026-12-24)
 
 This patch release updates request-body handling on redirects to another scheme, host, or port and validates path parameters before a request is sent. Path parameters that are empty, `.`, or `..` raise `ArgumentError`, and requests with a body raise `APIConnectionError` on redirects to another scheme, host, or port for HTTP 301, 302, 307, and 308 on PUT, PATCH, and DELETE or HTTP 307 and 308 on POST.
