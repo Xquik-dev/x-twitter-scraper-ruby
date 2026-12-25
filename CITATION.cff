@@ -10,7 +10,7 @@ abstract: >-
 authors:
   - name: Xquik
     website: https://xquik.com
-version: 0.13.2
+version: 0.14.0
 date-released: 2026-12-27
 url: https://github.com/Xquik-dev/x-twitter-scraper-ruby
 repository-code: https://github.com/Xquik-dev/x-twitter-scraper-ruby

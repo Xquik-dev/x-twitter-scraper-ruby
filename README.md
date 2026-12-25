@@ -35,7 +35,7 @@ The SDK requires Ruby 3.2.0 or later.
 Add the gem to your `Gemfile`.
 
 ```ruby
-gem "x-twitter-scraper", "~> 0.13.0"
+gem "x-twitter-scraper", "~> 0.14.0"
 ```
 
 A new minor version can break code, so read the [release notes](https://github.com/Xquik-dev/x-twitter-scraper-ruby/releases) first, then raise the `Gemfile` pin and run `bundle update x-twitter-scraper`.
