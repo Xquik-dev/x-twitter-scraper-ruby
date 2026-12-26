@@ -320,6 +320,7 @@ module XTwitterScraper
           X_REPLY_NOT_ALLOWED = :x_reply_not_allowed
           X_REPLY_TARGET_UNAVAILABLE = :x_reply_target_unavailable
           X_VIDEO_TOO_LARGE = :x_video_too_large
+          X_VIDEO_TOO_LONG = :x_video_too_long
 
           # @!method self.values
           #   @return [Array<Symbol>]
@@ -533,6 +534,7 @@ module XTwitterScraper
             X_REPLY_NOT_ALLOWED = :x_reply_not_allowed
             X_REPLY_TARGET_UNAVAILABLE = :x_reply_target_unavailable
             X_VIDEO_TOO_LARGE = :x_video_too_large
+            X_VIDEO_TOO_LONG = :x_video_too_long
 
             # @!method self.values
             #   @return [Array<Symbol>]
