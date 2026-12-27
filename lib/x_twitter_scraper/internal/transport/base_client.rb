@@ -153,6 +153,7 @@ module XTwitterScraper
           )
           @base_url_components = XTwitterScraper::Internal::Util.parse_uri(base_url)
           @base_url = XTwitterScraper::Internal::Util.unparse_uri(@base_url_components)
+          @base_origin = XTwitterScraper::Internal::Util.uri_origin(@base_url)
           @idempotency_header = idempotency_header&.to_s&.downcase
           @timeout = timeout
           @max_retries = max_retries
@@ -166,12 +167,23 @@ module XTwitterScraper
 
         private def generate_idempotency_key = "stainless-ruby-retry-#{SecureRandom.uuid}"
 
+        private def validate_origin!(url)
+          return if XTwitterScraper::Internal::Util.uri_origin(url) == @base_origin
+
+          raise ArgumentError.new("Request URL must match the configured base URL origin.")
+        end
+
         private def build_request(req, opts)
           method, uninterpolated_path = req.fetch_values(:method, :path)
 
           path = XTwitterScraper::Internal::Util.interpolate_path(uninterpolated_path)
 
           query = XTwitterScraper::Internal::Util.deep_merge(req[:query].to_h, opts[:extra_query].to_h)
+          url = XTwitterScraper::Internal::Util.join_parsed_uri(
+            @base_url_components,
+            {**req, path: path, query: query}
+          )
+          validate_origin!(url)
 
           headers = XTwitterScraper::Internal::Util.normalized_headers(
             @headers,
@@ -211,10 +223,6 @@ module XTwitterScraper
 
           headers.delete("content-type") if body.nil? && !req.key?(:body)
 
-          url = XTwitterScraper::Internal::Util.join_parsed_uri(
-            @base_url_components,
-            {**req, path: path, query: query}
-          )
           headers, encoded = XTwitterScraper::Internal::Util.encode_content(headers, body)
           {
             method: method,
@@ -246,6 +254,11 @@ module XTwitterScraper
         end
 
         def send_request(request, redirect_count:, retry_count:, send_retry_header:)
+          validate_origin!(request.fetch(:url))
+          perform_request(request, redirect_count:, retry_count:, send_retry_header:)
+        end
+
+        private def perform_request(request, redirect_count:, retry_count:, send_retry_header:)
           url, headers, max_retries, timeout = request.fetch_values(:url, :headers, :max_retries, :timeout)
           input = {**request.except(:timeout), deadline: XTwitterScraper::Internal::Util.monotonic_secs + timeout}
 
@@ -276,7 +289,7 @@ module XTwitterScraper
             self.class.reap_connection!(status, stream: stream)
 
             request = self.class.follow_redirect(request, status: status, response_headers: headers)
-            send_request(
+            perform_request(
               request,
               redirect_count: redirect_count + 1,
               retry_count: retry_count,
@@ -305,7 +318,7 @@ module XTwitterScraper
             delay = retry_delay(response || {}, retry_count: retry_count)
             sleep(delay)
 
-            send_request(
+            perform_request(
               request,
               redirect_count: redirect_count,
               retry_count: retry_count + 1,
@@ -354,8 +367,8 @@ module XTwitterScraper
         end
 
         def inspect
-          # rubocop:disable-next Layout/LineLength
-          "#<#{self.class.name}:0x#{object_id.to_s(16)} base_url=#{@base_url} max_retries=#{@max_retries} timeout=#{@timeout}>"
+          "#<#{self.class.name}:0x#{object_id.to_s(16)} base_url=#{@base_origin} " \
+            "max_retries=#{@max_retries} timeout=#{@timeout}>"
         end
 
         define_sorbet_constant!(:RequestComponents) do

@@ -164,10 +164,12 @@ module XTwitterScraper
       end
 
       RFC_3986_NOT_PCHARS = /[^A-Za-z0-9\-._~!$&'()*+,;=:@]+/
+      DEFAULT_PORTS = {"http" => URI::HTTP.default_port, "https" => URI::HTTPS.default_port}.freeze
 
       class << self
         def uri_origin(uri)
-          "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+          port = uri.port unless uri.port == DEFAULT_PORTS.fetch(uri.scheme, uri.default_port)
+          "#{uri.scheme}://#{uri.host&.downcase}#{":#{port}" if port}"
         end
 
         def encode_path(path)

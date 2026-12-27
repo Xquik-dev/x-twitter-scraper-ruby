@@ -4,6 +4,7 @@
 
 # frozen_string_literal: true
 
+require "logger"
 require_relative "test_helper"
 
 class XTwitterScraperTest < Minitest::Test
@@ -24,6 +25,161 @@ class XTwitterScraperTest < Minitest::Test
     Thread.current.thread_variable_set(:mock_sleep, nil)
     WebMock.reset!
     super
+  end
+
+  private def authenticated_client(base_url = "https://api.example.test/v1")
+    XTwitterScraper::Client.new(base_url: base_url, api_key: "canary-key", bearer_token: "canary-token")
+  end
+
+  def test_first_request_rejects_another_origin_before_dispatch
+    client = authenticated_client
+    stub_request(:any, /./).to_return_json(body: {})
+    paths = [
+      "https://other.example.test/path?token=canary-query",
+      "//other.example.test/path",
+      "https://api.example.test@other.example.test/path",
+      "http://api.example.test:443/path",
+      "https://api.example.test:8443/path",
+      ["//%s/path", "other.example.test"]
+    ]
+
+    paths.each do |path|
+      error = assert_raises(ArgumentError) do
+        client.request(method: :post, path: path, body: {value: "canary-body"})
+      end
+      refute_includes(error.message, "canary")
+    end
+    assert_not_requested(:any, /./)
+  end
+
+  def test_send_request_checks_the_first_origin_even_with_supplied_counters
+    client = authenticated_client("https://api.example.test:8443/v1")
+    stub_request(:any, /./).to_return_json(body: {})
+    request = {
+      method: :get,
+      url: URI("https://api.example.test/path"),
+      headers: {"Authorization" => "Bearer canary-token"},
+      body: nil,
+      max_retries: 0,
+      timeout: 1.0
+    }
+
+    [0, 1].each do |count|
+      assert_raises(ArgumentError) do
+        client.send_request(request, redirect_count: count, retry_count: count, send_retry_header: false)
+      end
+    end
+    assert_not_requested(:any, /./)
+  end
+
+  def test_first_request_accepts_the_configured_origin
+    cases = {
+      "https://API.example.test/v1" => "https://api.example.test:443/account",
+      "http://api.example.test:80/v1" => "//API.example.test/account",
+      "https://api.example.test:8443/v1" => "https://api.example.test:8443/account"
+    }
+    cases.each do |base, path|
+      client = authenticated_client(base)
+      stub = stub_request(:get, URI.join(base, path)).with(
+        headers: {"X-Api-Key" => "canary-key", "Authorization" => "Bearer canary-token"}
+      ).to_return_json(body: {})
+
+      client.request(method: :get, path: path)
+      assert_requested(stub)
+    end
+  end
+
+  def test_path_ids_stay_in_their_segments_on_the_final_request
+    client = authenticated_client
+    stub_request(:get, /./).to_return_json(body: {})
+
+    client.x.sports.list_posts("../a/b?c#d%2F", league: "a/../?b#c%2E", cursor: "next")
+
+    assert_requested(:get, /./) do |request|
+      expected = "/v1/x/sports/a%2F..%2F%3Fb%23c%252E/games/..%2Fa%2Fb%3Fc%23d%252F/posts"
+      assert_equal(expected, request.uri.path)
+      assert_equal("cursor=next", request.uri.query)
+      assert_nil(request.uri.fragment)
+    end
+  end
+
+  def test_invalid_path_ids_never_reach_the_transport
+    client = authenticated_client
+    stub_request(:any, /./).to_return_json(body: {})
+
+    ["", ".", ".."].each do |id|
+      assert_raises(ArgumentError) { client.x.sports.list_posts(id, league: :nfl) }
+      assert_raises(ArgumentError) { client.x.sports.list_posts("1", league: id) }
+    end
+    assert_not_requested(:any, /./)
+  end
+
+  def test_debug_output_omits_client_credentials_and_error_details
+    client = authenticated_client(
+      "https://canary-user:canary-password@api.example.test/canary-path?key=canary-query#canary-fragment"
+    )
+    stub_request(:post, /failure/).to_return_json(
+      status: 400,
+      headers: {"Set-Cookie" => "canary-response-cookie"},
+      body: {error: "canary-response"}
+    )
+    log = StringIO.new
+    logger = Logger.new(log)
+    logger.debug(client.inspect)
+    error = assert_raises(XTwitterScraper::Errors::BadRequestError) do
+      client.request(
+        method: :post,
+        path: "failure?token=canary-request-query",
+        headers: {"Cookie" => "canary-cookie"},
+        body: {value: "canary-body"}
+      )
+    end
+    logger.debug(error)
+    logger.debug(error.inspect)
+
+    assert_includes(log.string, "XTwitterScraper::Client")
+    assert_includes(log.string, "HTTP status 400")
+    refute_includes(log.string, "canary")
+    assert_equal("canary-response-cookie", error.headers.fetch("set-cookie"))
+    assert_equal({error: "canary-response"}, error.body)
+    assert_equal("token=canary-request-query", error.url.query)
+  end
+
+  def test_requests_retries_errors_and_streams_produce_no_debug_output
+    client = authenticated_client
+    stub = stub_request(:post, "https://api.example.test/v1/run?token=canary-query").with(
+      headers: {
+        "X-Api-Key" => "canary-key",
+        "Authorization" => "Bearer canary-token",
+        "Cookie" => "canary-cookie"
+      },
+      body: {value: "canary-request"}
+    ).to_return_json(
+      {status: 503, body: {error: "canary-retry"}},
+      {status: 200, headers: {"Set-Cookie" => "canary-response-cookie"}, body: {value: "canary-response"}}
+    )
+    stub_request(:get, "https://api.example.test/v1/failure")
+      .to_return_json(status: 400, body: {error: "canary-error"})
+    stub_request(:get, "https://api.example.test/v1/events/stream").to_return(
+      headers: {"Content-Type" => "text/event-stream"},
+      body: "data: {\"id\":\"canary-event\"}\n\n"
+    )
+
+    output = capture_subprocess_io do
+      result = client.request(
+        method: :post,
+        path: "run?token=canary-query",
+        headers: {"Cookie" => "canary-cookie"},
+        body: {value: "canary-request"}
+      )
+      assert_equal({value: "canary-response"}, result)
+      assert_requested(stub, times: 2)
+      assert_raises(XTwitterScraper::Errors::BadRequestError) do
+        client.request(method: :get, path: "failure")
+      end
+      assert_equal(["canary-event"], client.events.stream(last_event_id: "canary-id").map(&:id))
+    end
+    assert_equal(["", ""], output)
   end
 
   def test_client_default_request_default_retry_attempts
