@@ -148,11 +148,68 @@ class XTwitterScraperTest < Minitest::Test
     authority = URI("https://api.example.test/x")
     authority.define_singleton_method(:authority) { "@api.example.test" }
 
-    [*urls, authority].each do |url|
+    password_only = URI("https://api.example.test/x")
+    password_only.instance_variable_set(:@password, "canary-pass")
+
+    [*urls, authority, password_only].each do |url|
       assert_origin_error { authenticated_client(url) }
       assert_send_request_rejected(client, url)
     end
     assert_not_requested(:any, /./)
+  end
+
+  def test_uri_generic_without_authority_method_is_supported
+    no_authority_class = Class.new(URI::Generic) do
+      undef_method :authority if method_defined?(:authority)
+    end
+
+    valid_base = no_authority_class.build(scheme: "https", host: "api.example.test", path: "/v1")
+    client = authenticated_client(valid_base)
+    stub = stub_request(:get, "https://api.example.test/v1/account").to_return_json(status: 200, body: {})
+
+    client.account.retrieve
+    assert_requested(stub)
+
+    valid_target = no_authority_class.build(scheme: "https", host: "api.example.test", path: "/v1/account")
+    client.send_request(
+      {method: :get, url: valid_target, headers: {}, body: nil, max_retries: 0, timeout: 1.0},
+      redirect_count: 0,
+      retry_count: 0,
+      send_retry_header: false
+    )
+
+    rejected = [
+      no_authority_class.build(path: "/relative/canary"),
+      no_authority_class.build(scheme: "ftp", host: "api.example.test", path: "/canary"),
+      no_authority_class.build(scheme: "https", userinfo: "user:pass", host: "api.example.test", path: "/x")
+    ]
+    rejected.each do |uri|
+      assert_origin_error { authenticated_client(uri) }
+      assert_send_request_rejected(client, uri)
+    end
+  end
+
+  def test_send_request_rejects_mismatched_serialized_origin
+    client = authenticated_client
+    stub_request(:any, /./).to_return_json(body: {})
+    spoofed = URI("https://api.example.test/v1/account")
+    spoofed.define_singleton_method(:to_s) { "https://evil.example.test/v1/account" }
+
+    assert_send_request_rejected(client, spoofed)
+    assert_not_requested(:any, /./)
+  end
+
+  def test_malformed_redirect_location_redacts_header_value
+    stub_request(:get, "http://localhost/account").to_return(
+      status: 302,
+      headers: {"location" => "https://[::1/canary-redirect"}
+    )
+
+    client = XTwitterScraper::Client.new(base_url: "http://localhost", api_key: "My API Key")
+    error = assert_raises(XTwitterScraper::Errors::APIConnectionError) { client.account.retrieve }
+
+    assert_equal("Server responded with status 302 but no valid location header.", error.message)
+    refute_includes(error.message, "canary-redirect")
   end
 
   def test_send_request_checks_the_first_origin_even_with_supplied_counters

@@ -170,7 +170,9 @@ module XTwitterScraper
       class << self
         def uri_origin(uri)
           unless uri.is_a?(URI::Generic) && DEFAULT_PORTS.key?(uri.scheme) && !uri.host.to_s.empty? &&
-                 (uri.port.nil? || uri.port.between?(1, 65_535)) && uri.userinfo.nil?
+                 (uri.port.nil? || uri.port.between?(1, 65_535)) &&
+                 uri.userinfo.nil? && uri.user.nil? && uri.password.nil? &&
+                 !(uri.respond_to?(:authority) && uri.authority.to_s.include?("@"))
             raise ArgumentError.new(ORIGIN_ERROR)
           end
 
@@ -213,7 +215,8 @@ module XTwitterScraper
       class << self
         def parse_uri(url)
           if url.is_a?(URI::Generic)
-            unless url.userinfo.nil? && !url.authority.to_s.include?("@")
+            unless url.userinfo.nil? && url.user.nil? && url.password.nil? &&
+                   !(url.respond_to?(:authority) && url.authority.to_s.include?("@"))
               raise ArgumentError.new(ORIGIN_ERROR)
             end
             url = url.to_s

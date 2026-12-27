@@ -68,7 +68,7 @@ module XTwitterScraper
             location =
               Kernel.then do
                 URI.join(url, response_headers["location"])
-              rescue ArgumentError
+              rescue ArgumentError, URI::InvalidURIError
                 message = "Server responded with status #{status} but no valid location header."
                 raise XTwitterScraper::Errors::APIConnectionError.new(
                   url: url,
@@ -256,7 +256,8 @@ module XTwitterScraper
         def send_request(request, redirect_count:, retry_count:, send_retry_header:)
           url = request.fetch(:url)
           validate_origin!(url)
-          XTwitterScraper::Internal::Util.parse_uri(url)
+          parsed = XTwitterScraper::Internal::Util.parse_uri(url)
+          validate_origin!(XTwitterScraper::Internal::Util.unparse_uri(parsed))
           perform_request(request, redirect_count:, retry_count:, send_retry_header:)
         end
 
