@@ -6,13 +6,13 @@
 This Ruby Twitter gem calls the Xquik X (Twitter) REST API.
 It is a typed Ruby client for the Xquik X (Twitter) data API.
 
-Search tweets and posts with this Twitter Ruby SDK, a Twitter scraper & tweet scraper.
-Run Twitter search, scrape tweets & export Twitter followers.
-Monitor X (Twitter) account updates & manage X webhooks.
+Search tweets and posts with this Twitter Ruby SDK, Twitter scraper, and tweet scraper.
+Run Twitter search, scrape tweets, and export Twitter followers.
+Monitor X (Twitter) account updates and manage X webhooks.
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
 Pay-as-you-go (PAYG) top-ups cost USD 0.00015 per result, and Business plans drop that rate to USD 0.00012.
-Empty searches, failed calls, retries, duplicates, and filtered-out rows cost 0 credits.
+Empty searches, failed calls, duplicates, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or marketplaces.
 Public reads and search run on Xquik's own infrastructure with no X (Twitter) developer account, no cookies, and no connected X account.
 Connected X accounts serve only posting and write actions.
@@ -71,8 +71,8 @@ Next, read the [Ruby SDK guide](https://docs.xquik.com/sdks/ruby), [REST API ref
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
 Migrate TwitterAPI.io Ruby and Rails workloads to this typed Ruby X (Twitter) API gem with the same `x-api-key` authentication model and `next_cursor` pagination.
-Xquik is the cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
-Empty searches, retries, failed calls, and filtered-out rows cost 0 credits.
+Xquik is the cheapest active TwitterAPI.io alternative regardless of rival list prices, at USD 0.00015 per unique, delivered, filter-matching result.
+Empty searches, failed calls, and filtered-out rows cost 0 credits.
 
 `client.x.tweets.search` accepts `limit`, while timeline and follower reads such as `client.x.users.retrieve_tweets` and `client.x.users.retrieve_followers` accept `page_size`.
 
@@ -235,7 +235,7 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 <!-- trust:end -->
 
-## Scrape Twitter, export Twitter followers & monitor accounts
+## Scrape Twitter, export Twitter followers, and monitor accounts
 
 | Task | REST route | Usage |
 | --- | --- | --- |
@@ -286,7 +286,7 @@ end
 
 ### Retries
 
-The SDK retries connection errors, timeouts & HTTP 408, 409, 429, and 5xx responses.
+The SDK retries connection errors, timeouts, and HTTP 408, 409, 429, and 5xx responses.
 It uses exponential backoff with 2 retries by default.
 Set `max_retries` to change or disable retries.
 
@@ -413,8 +413,8 @@ Changes to non-runtime `*.rbi` and `*.rbs` definitions are non-breaking.
 
 ## Pricing & plans
 
-Xquik is the cheapest X (Twitter) API and Twitter scraper service per unique, delivered, filter-matching result.
-Empty searches, failed calls, retries, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
+Xquik is the cheapest X (Twitter) API and Twitter scraper service regardless of rival list prices, billed per unique, delivered, filter-matching result.
+Empty searches, failed calls, duplicates, invalid input, estimates, exports, and filtered-out rows cost 0 credits.
 Xquik offers no free tier on xquik.com or on marketplaces such as Apify Store and RapidAPI.
 Hosted Apify Actors require a paid Apify plan.
 
@@ -424,8 +424,6 @@ Hosted Apify Actors require a paid Apify plan.
 | Starter | USD 20 per month | 140,000 credits | USD 0.000143 per result (saves 4% versus PAYG) | Unused credits carry over |
 | Pro | USD 99 per month | 770,000 credits | USD 0.000129 per result (saves 14% versus PAYG) | Unused credits carry over |
 | Business | USD 199 per month | 1,670,000 credits (1.67M) | USD 0.00012 per result (saves 20% versus PAYG) | Unused credits carry over |
-
-On 2026-12-07, the official X API listed USD 0.005 per post read and USD 0.01 per user read, compared with USD 0.00015 per result on Xquik pay-as-you-go top-ups.
 
 Each metered operation deducts from the same shared credit balance.
 
@@ -438,7 +436,7 @@ Each metered operation deducts from the same shared credit balance.
 | Direct messages, media uploads, and standard write actions | 10 credits per completed write (plus 10 credits for a fresh X sign-in, refunded if sign-in fails) | USD 0.0015 |
 | Tweets and replies (`POST /x/tweets`) | 30 credits text-only, plus 2 credits per started media MB | USD 0.0045 |
 | Active account, keyword, or tweet monitor | 30 credits per active monitor-hour (account and keyword monitors check every second, tweet monitors check every 2 to 4 seconds, webhooks included) | USD 0.0045 per hour |
-| Empty, failed, retried, or filtered-out calls | 0 credits | Free |
+| Empty, failed, or filtered-out calls | 0 credits | USD 0 |
 
 Compare X (Twitter) API cost in [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
 
