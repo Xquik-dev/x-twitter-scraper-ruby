@@ -164,10 +164,20 @@ module XTwitterScraper
       end
 
       RFC_3986_NOT_PCHARS = /[^A-Za-z0-9\-._~!$&'()*+,;=:@]+/
+      DEFAULT_PORTS = {"http" => URI::HTTP.default_port, "https" => URI::HTTPS.default_port}.freeze
+      ORIGIN_ERROR = "Request URL must match the configured base URL origin."
 
       class << self
         def uri_origin(uri)
-          "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+          unless uri.is_a?(URI::Generic) && DEFAULT_PORTS.key?(uri.scheme) && !uri.host.to_s.empty? &&
+                 (uri.port.nil? || uri.port.between?(1, 65_535)) && uri.userinfo.nil?
+            raise ArgumentError.new(ORIGIN_ERROR)
+          end
+
+          port = uri.port unless uri.port == DEFAULT_PORTS.fetch(uri.scheme)
+          "#{uri.scheme}://#{uri.host.downcase}#{":#{port}" if port}"
+        rescue URI::InvalidURIError, URI::InvalidComponentError
+          raise ArgumentError.new(ORIGIN_ERROR), cause: nil
         end
 
         def encode_path(path)
@@ -202,12 +212,27 @@ module XTwitterScraper
 
       class << self
         def parse_uri(url)
+          if url.is_a?(URI::Generic)
+            unless url.userinfo.nil? && !url.authority.to_s.include?("@")
+              raise ArgumentError.new(ORIGIN_ERROR)
+            end
+            url = url.to_s
+          end
+
           parsed = URI::Generic.component.zip(URI.split(url)).to_h
+          if !parsed[:userinfo].nil? || parsed[:port] == "" || url.match?(/[[:space:]\\]/) ||
+             (url.start_with?("//") && parsed[:host].to_s.empty?)
+            raise ArgumentError.new(ORIGIN_ERROR)
+          end
           {**parsed, query: decode_query(parsed.fetch(:query))}
+        rescue URI::InvalidURIError, URI::InvalidComponentError
+          raise ArgumentError.new(ORIGIN_ERROR), cause: nil
         end
 
         def unparse_uri(parsed)
           URI::Generic.build(**parsed, query: encode_query(parsed.fetch(:query)))
+        rescue URI::InvalidURIError, URI::InvalidComponentError
+          raise ArgumentError.new(ORIGIN_ERROR), cause: nil
         end
 
         def join_parsed_uri(lhs, rhs)
@@ -228,6 +253,8 @@ module XTwitterScraper
 
           joined.query = encode_query(query)
           joined
+        rescue URI::InvalidURIError, URI::InvalidComponentError
+          raise ArgumentError.new(ORIGIN_ERROR), cause: nil
         end
       end
 

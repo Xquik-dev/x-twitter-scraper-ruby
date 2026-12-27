@@ -184,7 +184,7 @@ module XTwitterScraper
       # @param response [nil]
       # @param message [String, nil]
       def initialize(url:, status:, headers:, body:, request:, response:, message: nil)
-        message ||= {url: url.to_s, status: status, body: body}
+        message ||= format("Request failed with HTTP status %<status>d.", status: status)
         super(
           url: url,
           status: status,
