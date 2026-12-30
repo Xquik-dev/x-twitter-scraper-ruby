@@ -133,8 +133,8 @@ module XTwitterScraper
         end
 
         # Creates a monitor for 1 X post. It tracks replies, quotes, edits, deletion & 6
-        # metrics, for 30 credits an hour with events & webhook deliveries included. That
-        # hourly price is a monitor's only charge. Creation needs the credits of the first
+        # metrics, for 40 credits an hour with events & webhook deliveries included. That
+        # hourly price is a monitor's only charge. Creation needs the 40 credits of the first
         # hour & reads the post once.
         #
         # @overload create(post:, name: nil, event_types: nil, is_active: nil, request_options: {})
