@@ -45,7 +45,7 @@ module XTwitterScraper
     sig { returns(XTwitterScraper::Resources::Radar) }
     attr_reader :radar
 
-    # X account monitoring with 1-second checks
+    # X account, keyword, and post monitoring
     sig { returns(XTwitterScraper::Resources::Monitors) }
     attr_reader :monitors
 

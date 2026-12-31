@@ -101,7 +101,7 @@ module XTwitterScraper
         required :events_included, XTwitterScraper::Internal::Type::Boolean, api_name: :eventsIncluded
 
         # @!attribute instant_check_interval_seconds
-        #   Active monitors check every 1 second.
+        #   Target minimum check interval in seconds for active account monitors.
         #
         #   @return [Integer]
         required :instant_check_interval_seconds, Integer, api_name: :instantCheckIntervalSeconds
@@ -123,7 +123,7 @@ module XTwitterScraper
         #
         #   @param events_included [Boolean] Webhook and event deliveries are included in monitor billing.
         #
-        #   @param instant_check_interval_seconds [Integer] Active monitors check every 1 second.
+        #   @param instant_check_interval_seconds [Integer] Target minimum check interval in seconds for active account monitors.
         #
         #   @param unlimited_slots [Boolean] Monitor slot count is unlimited.
       end
