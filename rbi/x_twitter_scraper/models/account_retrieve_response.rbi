@@ -154,7 +154,7 @@ module XTwitterScraper
         sig { returns(T::Boolean) }
         attr_accessor :events_included
 
-        # Active monitors check every 1 second.
+        # Target minimum check interval in seconds for active account monitors.
         sig { returns(Integer) }
         attr_accessor :instant_check_interval_seconds
 
@@ -184,7 +184,7 @@ module XTwitterScraper
           credits_per_active_monitor_hour:,
           # Webhook and event deliveries are included in monitor billing.
           events_included:,
-          # Active monitors check every 1 second.
+          # Target minimum check interval in seconds for active account monitors.
           instant_check_interval_seconds:,
           # Monitor slot count is unlimited.
           unlimited_slots:

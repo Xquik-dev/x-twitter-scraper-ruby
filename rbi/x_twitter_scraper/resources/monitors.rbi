@@ -6,19 +6,20 @@
 
 module XTwitterScraper
   module Resources
-    # X account monitoring with 1-second checks
+    # X account, keyword, and post monitoring
     class Monitors
-      # X account monitoring with 1-second checks
+      # X keyword monitoring
       sig { returns(XTwitterScraper::Resources::Monitors::Keywords) }
       attr_reader :keywords
 
       sig { returns(XTwitterScraper::Resources::Monitors::Posts) }
       attr_reader :posts
 
-      # Creates an account monitor. Monitors are unlimited. Active monitors check every
-      # 1 second and cost 40 credits per hour. Events and webhook deliveries are
-      # included. Creation requires available credits for the first hourly charge and
-      # username lookup.
+      # Creates an account monitor. Monitors are unlimited. Active account monitors
+      # check every 1 to 3 seconds for accounts that posted within 2 hours and about
+      # every 10 seconds for quieter accounts, and cost 40 credits per hour. Events and
+      # webhook deliveries are included. Creation requires available credits for the
+      # first hourly charge and username lookup.
       sig do
         params(
           event_types: T::Array[XTwitterScraper::EventType::OrSymbol],
