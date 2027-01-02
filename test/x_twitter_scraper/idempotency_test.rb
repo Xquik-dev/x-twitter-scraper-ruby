@@ -61,7 +61,11 @@ class XTwitterScraperIdempotencyTest < Minitest::Test
       seen_keys << key
       if attempts == 1
         committed[key] = {"id" => "draw_#{committed.length + 1}"}
-        {status: 503, body: '{"error":"service_unavailable"}', headers: {"content-type" => "application/json"}}
+        {
+          status: 503,
+          body: '{"error":"service_unavailable"}',
+          headers: {"content-type" => "application/json"}
+        }
       else
         result = committed[key] ||= {"id" => "draw_#{committed.length + 1}"}
         {status: 200, body: JSON.generate(result), headers: {"content-type" => "application/json"}}
