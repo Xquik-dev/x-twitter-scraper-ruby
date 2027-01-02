@@ -165,7 +165,7 @@ module XTwitterScraper
 
         private def user_agent = "#{self.class.name}/Ruby #{XTwitterScraper::VERSION}"
 
-        private def generate_idempotency_key = "stainless-ruby-retry-#{SecureRandom.uuid}"
+        private def generate_idempotency_key = SecureRandom.uuid
 
         private def validate_origin!(url)
           return if XTwitterScraper::Internal::Util.uri_origin(url) == @base_origin
@@ -198,7 +198,7 @@ module XTwitterScraper
 
           if @idempotency_header &&
              !headers.key?(@idempotency_header) &&
-             (!Net::HTTP::IDEMPOTENT_METHODS_.include?(method.to_s.upcase) || opts.key?(:idempotency_key))
+             (!%w[GET HEAD OPTIONS TRACE].include?(method.to_s.upcase) || opts.key?(:idempotency_key))
             headers[@idempotency_header] = opts.fetch(:idempotency_key) { generate_idempotency_key }
           end
 
