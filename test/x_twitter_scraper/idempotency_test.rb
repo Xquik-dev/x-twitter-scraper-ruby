@@ -112,13 +112,13 @@ class XTwitterScraperIdempotencyTest < Minitest::Test
       method: :post,
       path: "draws",
       body: {},
-      request_options: {extra_headers: {"Idempotency-Key" => "caller-header-key"}}
+      options: {extra_headers: {"Idempotency-Key" => "caller-header-key"}}
     )
     client.request(
       method: :post,
       path: "draws",
       body: {},
-      request_options: {idempotency_key: "caller-option-key"}
+      options: {idempotency_key: "caller-option-key"}
     )
     assert_raises(XTwitterScraper::Errors::ConflictError) do
       client.request(method: :post, path: "conflict", body: {})
