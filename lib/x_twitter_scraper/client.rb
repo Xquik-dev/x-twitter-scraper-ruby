@@ -152,7 +152,8 @@ module XTwitterScraper
         max_retries: max_retries,
         initial_retry_delay: initial_retry_delay,
         max_retry_delay: max_retry_delay,
-        headers: headers
+        headers: headers,
+        idempotency_header: "Idempotency-Key"
       )
 
       @account = XTwitterScraper::Resources::Account.new(client: self)

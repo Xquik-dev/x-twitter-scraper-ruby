@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Enable `Idempotency-Key` generation by default on all non-GET/HEAD/OPTIONS/TRACE requests (including `POST`, `PUT`, `PATCH`, and `DELETE`) using a plain 36-character lowercase UUID v4, reused across automatic retries while preserving any caller-supplied key.
+
 ## 0.14.0 (2026-12-25)
 
 This minor release changes JSON exports and JSON support attachments to return a `StringIO` as documented, instead of a parsed `Array` or `Hash`. Code written for the earlier parsed return value can break or behave silently wrong. Apps pinned to `~> 0.13.0` do not receive `0.14.0` automatically. Raise the pin to `~> 0.14.0` and run `bundle update x-twitter-scraper`.
